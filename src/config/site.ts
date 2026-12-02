@@ -12,9 +12,9 @@ export const site = {
   lang: 'en-IN',
 
   email: 'TODO@example.com', // TODO(owner)
-  whatsappNumber: '910000000000', // TODO(owner): international format, digits only
-  instagramUrl: 'https://www.instagram.com/', // TODO(owner): profile URL
-  instagramHandle: undefined as string | undefined, // TODO(owner): e.g. '@satinbysukhmani'
+  whatsappNumber: '919266019201', // international format, digits only
+  instagramUrl: 'https://www.instagram.com/satinbysukhmani/',
+  instagramHandle: '@satinbysukhmani' as string | undefined,
   location: undefined as { city: string; region: string; country: string } | undefined,
 
   /** Show catalogue prices from the Shopify import ("From ₹15,000"). */

@@ -3,7 +3,7 @@ interface Props { label: string; title?: string; align?: 'left' | 'center'; as?:
 const { label, title, align = 'left', as: Tag = 'h2', class: className } = Astro.props;
 ---
 
-<header class:list={['flex flex-col gap-3', align === 'center' && 'items-center text-center', className]}>
+<header class:list={['flex flex-col gap-3', align === 'center' && 'items-center text-center', className]} data-reveal>
   <p class="label flex items-center gap-3">
     <span class="h-px w-8 bg-mauve" aria-hidden="true"></span>{label}
   </p>

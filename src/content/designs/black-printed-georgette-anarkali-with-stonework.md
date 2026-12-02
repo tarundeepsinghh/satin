@@ -23,4 +23,6 @@ seo:
 shopifyHandle: "black-printed-georgette-anarkali-with-stonework"
 ---
 
-Its a beautiful black Anarkali perfect for wedding functions, mehendi ceremonies and festive parties. Light and modern glam for everyone and it is lightweight so you don't have to worry about it weighing you down!
+Its a beautiful black Anarkali perfect for wedding functions, mehendi ceremonies and festive parties.
+
+Light and modern glam for everyone and it is lightweight so you don't have to worry about it weighing you down!

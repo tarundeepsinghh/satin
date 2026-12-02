@@ -29,4 +29,15 @@ seo:
 shopifyHandle: "🌻riwaayat-🌻"
 ---
 
-Riwaayat This Effortless Ivory Anarkali is covered in beautiful hand embroidery using shades of green katdana, sequins, and crystals. The outfit is filled with our signature floral embroidery, with each motif carefully crafted to create a soft, elegant look. It’s perfect for weddings, receptions, sangeets, or festive functions. The Anarkali features a heavy flared ghera and a fitted bodice, giving it a grand yet graceful feel. (NOTE: This is a made to order piece so product will take around 21-30 days to deliver) Highlights: • Colour: Ivory with shades of green katdana embroidery • Work: Hand embroidery with detailed floral motifs using katdana, sequins, and crystals • Style: Full-length Anarkali with a fitted bodice and heavy flared ghera • Perfect For: Weddings, receptions, sangeets, and festive celebrations • Sizes Available: XS to 5XL (customisation available) • Fit Note: The model is wearing size XL for a relaxed fit. The silhouette is naturally fitted, size up for a looser look.
+This Effortless Ivory Anarkali is covered in beautiful hand embroidery using shades of green katdana, sequins, and crystals. The outfit is filled with our signature floral embroidery, with each motif carefully crafted to create a soft, elegant look. It’s perfect for weddings, receptions, sangeets, or festive functions.
+
+The Anarkali features a heavy flared ghera and a fitted bodice, giving it a grand yet graceful feel. (NOTE: This is a made to order piece so product will take around 21-30 days to deliver)
+
+**Highlights**
+
+- Colour: Ivory with shades of green katdana embroidery
+- Work: Hand embroidery with detailed floral motifs using katdana, sequins, and crystals
+- Style: Full-length Anarkali with a fitted bodice and heavy flared ghera
+- Perfect For: Weddings, receptions, sangeets, and festive celebrations
+- Sizes Available: XS to 5XL (customisation available)
+- Fit Note: The model is wearing size XL for a relaxed fit. The silhouette is naturally fitted, size up for a looser look.

@@ -102,16 +102,40 @@ const decode = (s) => s.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/
 const sentenceCase = (s) => (s === s.toUpperCase() ? s.charAt(0) + s.slice(1).toLowerCase() : s);
 const slugify = (s) => stripEmoji(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-function htmlToMd(html) {
-  return stripEmoji(
-    decode(html)
-      .replace(/<br\s*\/?>/gi, '\n')
-      .replace(/<li[^>]*>/gi, '\n- ')
-      .replace(/<\/(p|div|h\d|ul|ol)>/gi, '\n\n')
-      .replace(/<[^>]+>/g, ''),
-  )
-    .split('\n').map((l) => l.replace(/[ \t]+/g, ' ').trim()).join('\n')
-    .replace(/\n{3,}/g, '\n\n').trim();
+// Shopify HTML → tidy Markdown: keeps paragraphs, turns "* / •" lines into lists, sets
+// "Key features" / "Highlights" headings in bold, and drops a first line that only repeats the name.
+function htmlToMd(html, name = '') {
+  const text = decode(html)
+    .replace(/<br\s*\/?>/gi, '\n')
+    .replace(/<li[^>]*>/gi, '\n- ')
+    .replace(/<\/(p|div|h\d|ul|ol|li)>/gi, '\n\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/[\p{Extended_Pictographic}\u{FE0F}\u{200D}]/gu, '')
+    .replace(/ /g, ' ');
+  const title = name.split(' — ')[0].toLowerCase();
+  const items = []; // { kind: 'p' | 'li' | 'break', text }
+  for (const raw of text.split('\n')) {
+    const line = raw.replace(/[ \t]+/g, ' ').trim();
+    if (!line) { items.push({ kind: 'break' }); continue; }
+    if (!items.some((i) => i.kind !== 'break') && line.toLowerCase() === title) continue;
+    const bullet = line.match(/^(?:[-*•·]|\d+[.)])\s*(.+)$/);
+    if (bullet) { items.push({ kind: 'li', text: bullet[1] }); continue; }
+    if (/^(key features|highlights|features|details|product details)\s*:?$/i.test(line)) {
+      items.push({ kind: 'p', text: `**${line.replace(/\s*:$/, '')}**` });
+      continue;
+    }
+    items.push({ kind: 'p', text: line });
+  }
+  let out = '';
+  let prev = null;
+  for (const item of items) {
+    if (item.kind === 'break') { if (prev) prev = { ...prev, broken: true }; continue; }
+    const text = item.kind === 'li' ? `- ${item.text}` : item.text;
+    // consecutive list items stay together; everything else is its own paragraph
+    out += !prev ? text : item.kind === 'li' && prev.kind === 'li' && !prev.broken ? `\n${text}` : item.kind === 'li' && prev.kind === 'li' ? `\n${text}` : `\n\n${text}`;
+    prev = { kind: item.kind };
+  }
+  return out.trim();
 }
 
 function collectionFor(text) {
@@ -160,7 +184,7 @@ for (const p of products.values()) {
   const finalSlug = slug ?? slugify(p.handle);
   if (finalSlug !== p.handle) redirects[`/products/${encodeURIComponent(p.handle)}`] = `/designs/${finalSlug}`;
 
-  const body = htmlToMd(p.body || '');
+  const body = htmlToMd(p.body || '', name);
   const firstSentence = body.split('\n').find((l) => l && !l.startsWith('-'))?.split(/(?<=[.!])\s/)[0];
   const summary = subtitle ?? (firstSentence && firstSentence.length < 160 ? firstSentence : cleanTitle);
   const prices = [...p.prices].sort((a, b) => a - b);

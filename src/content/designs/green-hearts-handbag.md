@@ -17,4 +17,6 @@ seo:
 shopifyHandle: "green-embroidered-handbag-with-cute-hearts-embroidery"
 ---
 
-These handbags are handmade and handstitched by artisans and the embroidery is beadwork. These embroidered bags are not only made to standout for weddings, but also to wear for your cute dates and fun brunches and night outs. These embroidery bags are perfect staples in your wardrobe. the inner bag has a pink lining with an inner zip along with a zip closure on the top
+These handbags are handmade and handstitched by artisans and the embroidery is beadwork. These embroidered bags are not only made to standout for weddings, but also to wear for your cute dates and fun brunches and night outs. These embroidery bags are perfect staples in your wardrobe.
+
+the inner bag has a pink lining with an inner zip along with a zip closure on the top

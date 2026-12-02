@@ -22,13 +22,18 @@ const ratio = { '4/5': 'aspect-[4/5]', '2/3': 'aspect-[2/3]', '3/4': 'aspect-[3/
 const no = index !== undefined ? String(index + 1).padStart(2, '0') : undefined;
 ---
 
-<article class:list={['group', className]}>
+<article class:list={['group', className]} data-reveal style={index !== undefined ? `--reveal-delay:${(index % 4) * 0.08}s` : undefined}>
   <a href={`/designs/${design.id}`} class="block" data-track="design_card_click" data-design={design.id}>
     <div class:list={['relative overflow-hidden bg-pink-deep', ratio, shape === 'arch' && 'arch']} style={morph ? `view-transition-name: d-${design.id}` : undefined}>
       {first && <Photo src={first.src} alt={first.alt} sizes={sizes} class="transition-transform duration-[1.4s] ease-(--ease-silk) group-hover:scale-[1.04]" />}
       {second && (
         <Photo src={second.src} alt="" sizes={sizes} class="absolute inset-0 hidden opacity-0 transition-opacity duration-700 group-hover:opacity-100 md:block" />
       )}
+      <span class="pointer-events-none absolute inset-x-0 bottom-0 hidden translate-y-3 justify-center pb-5 opacity-0 transition duration-500 ease-(--ease-silk) group-hover:translate-y-0 group-hover:opacity-100 md:flex" aria-hidden="true">
+        <span class="label flex items-center gap-2 bg-paper/90 px-4 py-2 text-ink backdrop-blur-sm">View design
+          <svg viewBox="0 0 24 24" class="size-3.5" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M4 12h16m-6-6 6 6-6 6" /></svg>
+        </span>
+      </span>
     </div>
     <div class="relative mt-3 flex items-start gap-3">
       {no && <span class="font-display text-[1.6rem] leading-none text-outline md:text-[2rem]" aria-hidden="true">{no}</span>}

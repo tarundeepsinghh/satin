@@ -28,6 +28,12 @@ const { pageEvent, ...seo } = Astro.props;
     <link rel="sitemap" type="application/xml" href="/sitemap.xml" />
     <meta name="theme-color" content="#fbf4f6" />
     <slot name="head" />
+    <!-- Enables scroll-reveal styles only when JS runs (no JS = everything visible) -->
+    <script is:inline>
+      document.documentElement.classList.add('js-reveal');
+      // Safety net: if the reveal script hasn't started in 2.5s, show everything.
+      setTimeout(() => { if (!window.__satinReveal) document.documentElement.classList.remove('js-reveal'); }, 2500);
+    </script>
   </head>
   <body data-page-event={pageEvent ? JSON.stringify(pageEvent) : undefined}>
     <a href="#main" class="label sr-only z-50 bg-plum px-4 py-3 text-on-plum focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
@@ -38,6 +44,7 @@ const { pageEvent, ...seo } = Astro.props;
     <Footer />
     <script>
       import '@/scripts/analytics';
+      import '@/scripts/reveal';
     </script>
   </body>
 </html>

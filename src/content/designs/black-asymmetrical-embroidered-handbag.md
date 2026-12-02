@@ -21,4 +21,8 @@ seo:
 shopifyHandle: "black-asymmetrical-embroidered-handbag"
 ---
 
-This beautiful embroidered luxury handbag is unique in many ways. Its Asymmetrical design adds perfect twist and statement to the look. Its perfect for functions as well as casual day outs. It’s Embroidered on both sides as shown in picture and is available with 2 types of strings. One metal string and one handmade strap. Whether its a cocktail event or a dazzling sangeet night. This handbag is a perfect statement piece to stand out of the crowd. Pair with a handmade sling for a casual look :)
+This beautiful embroidered luxury handbag is unique in many ways. Its Asymmetrical design adds perfect twist and statement to the look. Its perfect for functions as well as casual day outs. It’s Embroidered on both sides as shown in picture and is available with 2 types of strings. One metal string and one handmade strap.
+
+Whether its a cocktail event or a dazzling sangeet night. This handbag is a perfect statement piece to stand out of the crowd.
+
+Pair with a handmade sling for a casual look :)

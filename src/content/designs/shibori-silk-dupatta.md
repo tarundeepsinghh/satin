@@ -20,4 +20,6 @@ seo:
 shopifyHandle: "pure-silk-shibori-work-ghadchola-dupatta"
 ---
 
-Pure silk green shibori work dupatta perfect for adding in your lehengas, Anarkali's for a statement look. THIS CAN BE PERFECT FOR BRIDAL LEHENGAS TOO
+Pure silk green shibori work dupatta perfect for adding in your lehengas, Anarkali's for a statement look.
+
+THIS CAN BE PERFECT FOR BRIDAL LEHENGAS TOO

@@ -216,3 +216,55 @@
   border-top-right-radius: 9999px;
   pointer-events: none;
 }
+/* White outline for numerals where they cross a photo (paired with .text-outline on the page) */
+@utility text-outline-white {
+  color: transparent;
+  -webkit-text-stroke: 1.25px #fff;
+  filter: drop-shadow(0 0 1px rgb(39 24 32 / 0.35));
+}
+
+/* ── Interaction layer ───────────────────────────────────────────────── */
+/* Scroll reveal: only active once JS has added .js-reveal to <html> (no JS = everything visible). */
+.js-reveal [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 1s var(--ease-silk), transform 1s var(--ease-silk);
+  transition-delay: var(--reveal-delay, 0s);
+}
+.js-reveal [data-reveal].is-in { opacity: 1; transform: none; }
+
+/* Buttons: ink sweeps in from the left on hover */
+.btn { background-repeat: no-repeat; background-position: left center; background-size: 0% 100%; }
+.btn:active { transform: scale(0.98); }
+.btn-solid { background-image: linear-gradient(var(--color-ink), var(--color-ink)); transition: background-size 0.5s var(--ease-silk), color 0.3s; }
+.btn-solid:hover { background-color: var(--color-plum); background-size: 100% 100%; }
+.btn-line { background-image: linear-gradient(var(--color-ink), var(--color-ink)); transition: background-size 0.5s var(--ease-silk), color 0.35s var(--ease-silk); }
+.btn-line:hover { background-color: transparent; background-size: 100% 100%; color: var(--color-paper); }
+.btn svg { transition: transform 0.4s var(--ease-silk); }
+.btn:hover svg { transform: translateX(2px) rotate(-6deg); }
+
+/* Arch frames breathe outward when their row/card is hovered */
+.arch-frame { transition: inset 0.7s var(--ease-silk), border-color 0.7s; }
+.group:hover .arch-frame { inset: -1.25rem -1.25rem 1.5rem -1.25rem; border-color: color-mix(in srgb, var(--color-rose) 55%, transparent); }
+
+/* Header: tucks away when scrolling down, returns when scrolling up */
+[data-site-header] { transition: transform 0.45s var(--ease-silk), box-shadow 0.45s; }
+[data-site-header][data-hidden] { transform: translateY(-100%); }
+[data-site-header][data-scrolled] { box-shadow: 0 10px 30px -22px rgb(39 24 32 / 0.45); }
+
+/* Scroll-linked depth on the cover (progressive: only where scroll timelines exist) */
+@supports (animation-timeline: scroll()) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-drift] {
+      animation: drift linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 90vh;
+    }
+  }
+}
+@keyframes drift { to { transform: translateY(var(--drift, -60px)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .js-reveal [data-reveal] { opacity: 1; transform: none; transition: none; }
+  [data-site-header][data-hidden] { transform: none; }
+}

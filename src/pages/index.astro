@@ -29,7 +29,7 @@ const inlineWidths = [160, 320];
   <!-- ── Cover: masthead behind the arch, like a magazine cover ─────────── -->
   <section class="relative overflow-hidden bg-pink pt-6 pb-12 md:pt-10 md:pb-20">
     <h1 class="sr-only">Satin by Sukhmani — {site.tagline}</h1>
-    <p aria-hidden="true" class="relative z-0 text-center font-display text-[22vw] leading-[0.82] tracking-[0.12em] text-ink uppercase lg:text-[17vw]" style="margin-right:-.12em">Satin</p>
+    <p aria-hidden="true" class="relative z-0 text-center font-display text-[22vw] leading-[0.82] tracking-[0.12em] text-ink uppercase lg:text-[17vw]" style="margin-right:-.12em;--drift:70px" data-drift>Satin</p>
 
     <div class="relative z-10 mx-auto -mt-[5vw] w-[74%] max-w-[26rem] lg:-mt-[5vw] lg:w-[30%] lg:max-w-none">
       <div class="arch-frame"></div>
@@ -40,11 +40,11 @@ const inlineWidths = [160, 320];
     </div>
 
     <!-- Desktop: two smaller arches flanking the cover -->
-    <a href={heroLeft.href} class="group absolute bottom-[14%] left-[5%] hidden w-[15%] lg:block" tabindex="-1" aria-hidden="true">
+    <a href={heroLeft.href} class="group absolute top-[23vw] left-[5%] hidden w-[14%] lg:block" tabindex="-1" aria-hidden="true" style="--drift:-110px" data-drift>
       <div class="arch aspect-[3/4] bg-pink-deep"><Photo src={heroLeft.src} alt="" sizes="15vw" class="transition-transform duration-[1.4s] group-hover:scale-105" /></div>
       <p class="label mt-3">Look 02 — {heroLeft.name}</p>
     </a>
-    <a href={heroRight.href} class="group absolute top-[44%] right-[5%] hidden w-[15%] lg:block" tabindex="-1" aria-hidden="true">
+    <a href={heroRight.href} class="group absolute top-[13vw] right-[5%] hidden w-[14%] lg:block" tabindex="-1" aria-hidden="true" style="--drift:-50px" data-drift>
       <div class="arch aspect-[3/4] bg-pink-deep"><Photo src={heroRight.src} alt="" sizes="15vw" class="transition-transform duration-[1.4s] group-hover:scale-105" /></div>
       <p class="label mt-3">Look 03 — {heroRight.name}</p>
     </a>
@@ -61,7 +61,7 @@ const inlineWidths = [160, 320];
 
   <!-- ── Name marquee (decorative) ───────────────────────── -->
   <div aria-hidden="true" class="overflow-hidden bg-plum py-5">
-    <div class="flex w-max animate-[marquee_70s_linear_infinite] motion-reduce:animate-none">
+    <div class="flex w-max animate-[marquee_70s_linear_infinite] hover:[animation-play-state:paused] motion-reduce:animate-none">
       {[0, 1].map(() => (
         <ul class="flex shrink-0 items-center">
           {names.map((n) => (
@@ -78,7 +78,7 @@ const inlineWidths = [160, 320];
   <!-- ── Atelier: a headline with photos set into the words ───────────── -->
   <section class="container-x py-20 md:py-32">
     <p class="label flex items-center gap-3"><span class="h-px w-8 bg-mauve" aria-hidden="true"></span>The Atelier</p>
-    <h2 class="mt-6 font-display text-[2.05rem] leading-[1.3] tracking-[0.02em] md:text-[4.2rem] md:leading-[1.2]">
+    <h2 class="mt-6 font-display text-[2.05rem] leading-[1.3] tracking-[0.02em] md:text-[4.2rem] md:leading-[1.2]" data-reveal>
       Indian wear
       <a href={pic1.href} class="inline-pic" aria-label={pic1.name}><Photo src={pic1.src} alt="" sizes={inlineSizes} widths={inlineWidths} /></a>
       by {site.designerName}, embroidered by hand
@@ -87,7 +87,7 @@ const inlineWidths = [160, 320];
       <a href={pic3.href} class="inline-pic" aria-label={pic3.name}><Photo src={pic3.src} alt="" sizes={inlineSizes} widths={inlineWidths} /></a>
       — in silk, organza and chanderi.
     </h2>
-    <div class="mt-10 grid gap-6 md:mt-14 md:grid-cols-[1fr_1fr_auto] md:items-end md:gap-12">
+    <div class="mt-10 grid gap-6 md:mt-14 md:grid-cols-[1fr_1fr_auto] md:items-end md:gap-12" data-reveal style="--reveal-delay:.1s">
       <p class="text-ink/80">From bridal anarkalis and lehengas to sharara sets, co-ords and embroidered bags — worked in zari, dabka, resham and katdana.</p>
       <p class="text-ink/80">Every design is made to order, so sizes and colours can be adapted to the person wearing it.</p>
       <a href="/about" class="label link-line self-start text-ink md:self-end">Meet the designer</a>
@@ -126,7 +126,7 @@ const inlineWidths = [160, 320];
       ))}
     </ul>
     <div class="pointer-events-none absolute inset-0 grid place-items-center p-6">
-      <div class="pointer-events-auto flex max-w-xs flex-col items-center gap-4 bg-pink px-7 py-8 text-center shadow-[0_20px_60px_-20px_rgb(39_24_32/0.5)] md:max-w-sm md:px-10 md:py-10">
+      <div class="pointer-events-auto flex max-w-xs flex-col items-center gap-4 bg-pink px-7 py-8 text-center shadow-[0_20px_60px_-20px_rgb(39_24_32/0.5)] md:max-w-sm md:px-10 md:py-10" data-reveal>
         <div class="relative grid size-16 place-items-center border border-ink" aria-hidden="true">
           <div class="absolute inset-1 border border-frame"></div>
           <Blossom size={30} stroke={2.8} class="text-ink" />
@@ -143,7 +143,7 @@ const inlineWidths = [160, 320];
       <Photo src={craftShot.src} alt={craftShot.alt} sizes="100vw" class="opacity-45" />
       <div class="absolute inset-0 bg-[linear-gradient(to_bottom,rgb(39_24_32/0.55),rgb(39_24_32/0.85))]"></div>
     </div>
-    <div class="relative container-x flex min-h-[38rem] flex-col justify-center gap-8 py-20 md:min-h-[44rem] md:py-28">
+    <div class="relative container-x flex min-h-[38rem] flex-col justify-center gap-8 py-20 md:min-h-[44rem] md:py-28" data-reveal>
       <p class="label flex items-center gap-3 text-on-plum-muted"><span class="h-px w-8 bg-on-plum-muted" aria-hidden="true"></span>The Craft</p>
       <h2 class="max-w-3xl text-[2.6rem] leading-[1.05] tracking-[0.05em] md:text-7xl">Made slowly, by hand.</h2>
       <p class="max-w-md text-on-plum/85">Embroidery is worked stitch by stitch — which is why every piece is made to order, and why no two are ever quite the same.</p>

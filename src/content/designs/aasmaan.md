@@ -25,4 +25,6 @@ seo:
 shopifyHandle: "aasmaan-ice-blue-embroidered-pure-silk-sharara-suit"
 ---
 
-This Embroidered ice blue sharara suit is made in pure silk. The dupatta is made in pure organza. This sharara is perfect for wedding festivities and festive season. The Embroidery is minimal and vibrant creating a look that stands out
+This Embroidered ice blue sharara suit is made in pure silk. The dupatta is made in pure organza.
+
+This sharara is perfect for wedding festivities and festive season. The Embroidery is minimal and vibrant creating a look that stands out

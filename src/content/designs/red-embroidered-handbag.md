@@ -17,4 +17,6 @@ seo:
 shopifyHandle: "red-embroidered-handbag"
 ---
 
-This Red Embroidered handbag is perfect for your functions as well as casual dates and day outs. This handmade product has neon pink flowers on the fabric made bag. It comes with an option of handmade string or metal string with an option to pick your favourite string. You can also pick your favourite hardware whether you want gold hardware or palladium hardware straps and zips. Its a small size bag and it has 1 zip pocket inside. Its made of premium quality and each product is made to order.
+This Red Embroidered handbag is perfect for your functions as well as casual dates and day outs. This handmade product has neon pink flowers on the fabric made bag. It comes with an option of handmade string or metal string with an option to pick your favourite string. You can also pick your favourite hardware whether you want gold hardware or palladium hardware straps and zips.
+
+Its a small size bag and it has 1 zip pocket inside. Its made of premium quality and each product is made to order.

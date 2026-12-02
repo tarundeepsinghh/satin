@@ -11,7 +11,7 @@ const waHello = whatsappUrl('Hi, I found you through your website and would like
 const navLink = 'label text-ink transition-colors hover:text-rose aria-[current=page]:text-rose';
 ---
 
-<header class="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md">
+<header class="sticky top-0 z-40 border-b border-line bg-paper/90 backdrop-blur-md" data-site-header>
   <div class="container-x grid h-16 grid-cols-[1fr_auto_1fr] items-center lg:h-20">
     <!-- Mobile: menu trigger -->
     <button type="button" class="label -ml-2 flex items-center gap-2.5 justify-self-start p-2 text-ink lg:hidden" aria-haspopup="dialog" aria-controls="site-menu" data-menu-open>
@@ -83,4 +83,16 @@ const navLink = 'label text-ink transition-colors hover:text-rose aria-[current=
   document.querySelector('[data-menu-open]')?.addEventListener('click', () => menu.showModal());
   menu.querySelector('[data-menu-close]')?.addEventListener('click', () => menu.close());
   matchMedia('(min-width: 64rem)').addEventListener('change', (e) => e.matches && menu.open && menu.close());
+
+  // Tuck the header away while scrolling down; bring it back on any scroll up.
+  const header = document.querySelector<HTMLElement>('[data-site-header]')!;
+  let lastY = scrollY;
+  addEventListener('scroll', () => {
+    const y = scrollY;
+    header.toggleAttribute('data-scrolled', y > 8);
+    if (Math.abs(y - lastY) < 6) return;
+    header.toggleAttribute('data-hidden', y > lastY && y > 160 && !menu.open);
+    lastY = y;
+  }, { passive: true });
+  header.addEventListener('focusin', () => header.removeAttribute('data-hidden'));
 </script>

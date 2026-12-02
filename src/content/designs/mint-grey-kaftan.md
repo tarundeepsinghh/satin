@@ -20,4 +20,6 @@ seo:
 shopifyHandle: "designer-kaftan-hand-embroidered-tunic-in-mind-green-grey-festive-wear"
 ---
 
-Flowy two-tone free size kaftan tunic 47 inches long perfect for diwali functions, card parties. the floral motif is our signature embroidery. the cotton slip inside comes complementary with the kaftan tunic.
+Flowy two-tone free size kaftan tunic 47 inches long perfect for diwali functions, card parties. the floral motif is our signature embroidery.
+
+the cotton slip inside comes complementary with the kaftan tunic.

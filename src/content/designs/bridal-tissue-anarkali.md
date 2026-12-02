@@ -25,4 +25,6 @@ seo:
 shopifyHandle: "bridal-tissue-anarkali-budget-friendly-embroidered-anarkali"
 ---
 
-This bridal anarkali is made with kalis and paired with straight salwar perfect for Anand karaj ceremonies and roka ceremonies. The trendy peach colour is perfect for day as well as night ceremonies elevating elegance. This is a budget friendly bridal outfit perfect for brides who wants a designer bridalwear without spending too much of their budget
+This bridal anarkali is made with kalis and paired with straight salwar perfect for Anand karaj ceremonies and roka ceremonies.
+
+The trendy peach colour is perfect for day as well as night ceremonies elevating elegance. This is a budget friendly bridal outfit perfect for brides who wants a designer bridalwear without spending too much of their budget

@@ -1,0 +1,304 @@
+---
+// Customer checkout for a payment link the atelier sends (/pay?t=…). Static shell; the link is
+// loaded in the browser from the Satin API, and each gateway's own hosted checkout takes the payment.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Blossom from '@/components/brand/Blossom.astro';
+import { whatsappUrl } from '@/lib/whatsapp';
+
+const help = whatsappUrl('Hi, I have a question about my payment link.');
+const control =
+  'w-full rounded-none border-0 border-b border-ink/30 bg-transparent px-0 py-2.5 text-base text-ink placeholder:text-ink/35 focus:border-ink focus:ring-0 focus:outline-none aria-[invalid=true]:border-rose';
+---
+
+<BaseLayout title="Secure payment" description="Pay Satin by Sukhmani securely." noindex>
+  <section class="container-x py-12 md:py-20">
+    <div class="mx-auto grid max-w-4xl gap-12 lg:grid-cols-[1fr_1.1fr] lg:gap-20">
+      <!-- What you're paying for -->
+      <div class="flex flex-col gap-5">
+        <p class="label">Secure payment</p>
+        <div data-state="loading" class="flex flex-col gap-3">
+          <span class="h-12 w-48 animate-pulse bg-line"></span>
+          <span class="h-4 w-64 animate-pulse bg-line"></span>
+        </div>
+        <div data-state="ready paid" hidden class="flex flex-col gap-3">
+          <p data-amount class="font-display text-5xl tracking-[0.02em] md:text-6xl"></p>
+          <p data-purpose class="text-lg text-ink/80"></p>
+          <p data-order class="label" hidden></p>
+        </div>
+        <Blossom size={40} stroke={2.6} class="mt-4 hidden text-mauve lg:block" />
+        <p class="max-w-sm text-sm text-ink/60">
+          Payments are processed by Razorpay, PayPal or Cashfree. Satin never sees or stores your card details.
+        </p>
+      </div>
+
+      <!-- How to pay -->
+      <div>
+        <div data-state="loading" class="h-64 animate-pulse bg-line/60"></div>
+
+        <form data-state="ready" hidden class="flex flex-col gap-7" novalidate>
+          <div data-buyer class="flex flex-col gap-7">
+          <div class="flex flex-col gap-1.5">
+            <label for="pay-name" class="label text-ink">Your name</label>
+            <input id="pay-name" name="name" autocomplete="name" required class={control} />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="pay-email" class="label text-ink">Email <span class="normal-case tracking-normal text-ink/45">(for your receipt)</span></label>
+            <input id="pay-email" name="email" type="email" autocomplete="email" class={control} />
+          </div>
+          <div class="flex flex-col gap-1.5">
+            <label for="pay-phone" class="label text-ink">Phone <span data-phone-note class="normal-case tracking-normal text-ink/45">(optional)</span></label>
+            <input id="pay-phone" name="phone" type="tel" autocomplete="tel" class={control} />
+          </div>
+          </div>
+          <p data-form-error role="alert" class="text-sm text-rose" hidden></p>
+
+          <div class="flex flex-col gap-3">
+            <button type="button" data-gateway="RAZORPAY" hidden class="btn btn-solid flex min-h-13 w-full items-center justify-between gap-4 bg-ink px-6 text-paper">
+              <span class="label text-paper">Pay with UPI, card or netbanking</span>
+              <span class="text-xs text-on-plum-muted">Razorpay</span>
+            </button>
+            <button type="button" data-gateway="CASHFREE" hidden class="btn btn-line flex min-h-13 w-full items-center justify-between gap-4 border border-ink px-6">
+              <span class="label">Pay with UPI, card or netbanking</span>
+              <span class="text-xs text-ink/60">Cashfree</span>
+            </button>
+            <div data-gateway="PAYPAL" hidden class="flex flex-col gap-2">
+              <p class="label text-ink/70">International cards &amp; PayPal</p>
+              <div id="paypal-buttons" class="min-h-12"></div>
+            </div>
+            <p data-no-gateway class="text-sm text-ink/70" hidden>
+              Online payment isn't available for this link yet. Please <a class="underline" href={help} target="_blank" rel="noopener">message us on WhatsApp</a>.
+            </p>
+          </div>
+        </form>
+
+        <div data-state="working" hidden class="flex flex-col gap-3 border border-line-strong p-8">
+          <p class="font-display text-2xl">Confirming your payment…</p>
+          <p class="text-sm text-ink/70">Please don't close this page.</p>
+        </div>
+
+        <div data-state="paid" hidden class="flex flex-col gap-4 bg-pink p-8 md:p-10">
+          <p class="label">Payment received</p>
+          <p class="font-display text-3xl tracking-[0.03em] md:text-4xl">Thank you.</p>
+          <p class="text-ink/80">We've received your payment and the atelier has been notified. You'll hear from us on WhatsApp with the next steps.</p>
+          <a href="/" class="btn btn-line mt-2 self-start border border-ink px-6 py-3"><span class="label">Back to Satin</span></a>
+        </div>
+
+        <div data-state="error" hidden class="flex flex-col gap-4 border border-line-strong p-8 md:p-10">
+          <p class="font-display text-3xl tracking-[0.03em]" data-error-title>This link can't be used</p>
+          <p class="text-ink/80" data-error-text>It may have expired or been replaced. Please ask us for a new one.</p>
+          <a href={help} target="_blank" rel="noopener" class="btn btn-solid mt-2 self-start bg-ink px-6 py-3 text-paper"><span class="label text-paper">Message us on WhatsApp</span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { PUBLIC_API_URL } from 'astro:env/client';
+
+  type Gateway = 'RAZORPAY' | 'PAYPAL' | 'CASHFREE';
+  interface PayLink {
+    businessName: string; purpose: string; amountMinor: number; currency: string; amountLabel: string;
+    status: 'OPEN' | 'PAID' | 'CANCELLED' | 'EXPIRED'; order: { number: string; title: string } | null; gateways: Gateway[];
+    prefill: { name: string | null; email: string | null; phone: string | null } | null;
+    razorpayKeyId: string | null; paypalClientId: string | null; cashfreeMode: 'sandbox' | 'production';
+  }
+  declare global {
+    interface Window {
+      Razorpay?: new (o: Record<string, unknown>) => { open(): void; on(e: string, cb: (r: unknown) => void): void };
+      paypal?: { Buttons(o: Record<string, unknown>): { render(el: string): Promise<void> } };
+      Cashfree?: (o: { mode: string }) => { checkout(o: Record<string, unknown>): Promise<{ error?: { message: string } }> };
+    }
+  }
+
+  const api = PUBLIC_API_URL.replace(/\/$/, '');
+  const params = new URLSearchParams(location.search);
+  const token = params.get('t') ?? '';
+  const base = `${api}/public/pay/${encodeURIComponent(token)}`;
+  const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const form = $<HTMLFormElement>('form[data-state]');
+  const formError = $('[data-form-error]');
+
+  function show(state: 'loading' | 'ready' | 'working' | 'paid' | 'error') {
+    document.querySelectorAll<HTMLElement>('[data-state]').forEach((el) => {
+      el.hidden = !el.dataset.state!.split(' ').includes(state);
+    });
+  }
+  function fail(title: string, text: string) {
+    $('[data-error-title]').textContent = title;
+    $('[data-error-text]').textContent = text;
+    show('error');
+  }
+
+  async function call<T>(path: string, body?: unknown): Promise<T> {
+    const res = await fetch(`${base}${path}`, {
+      method: body === undefined ? 'GET' : 'POST',
+      headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(Array.isArray(data.message) ? data.message.join(' ') : (data.message ?? 'Something went wrong')), { status: res.status });
+    return data as T;
+  }
+
+  const loadScript = (src: string) =>
+    new Promise<void>((resolve, reject) => {
+      const s = Object.assign(document.createElement('script'), { src, async: true });
+      s.onload = () => resolve();
+      s.onerror = () => reject(new Error('Could not load the payment window. Please check your connection.'));
+      document.head.append(s);
+    });
+
+  function buyer(requirePhone: boolean) {
+    const f = new FormData(form);
+    const b = { name: String(f.get('name') ?? '').trim(), email: String(f.get('email') ?? '').trim(), phone: String(f.get('phone') ?? '').trim() };
+    form.querySelectorAll('input').forEach((i) => i.removeAttribute('aria-invalid'));
+    const bad = (name: string, msg: string) => {
+      form.querySelector(`[name=${name}]`)?.setAttribute('aria-invalid', 'true');
+      formError.textContent = msg;
+      formError.hidden = false;
+      return null;
+    };
+    if (!b.name) return bad('name', 'Please enter your name.');
+    if (b.email && !/^\S+@\S+\.\S+$/.test(b.email)) return bad('email', 'Please check your email address.');
+    if (requirePhone && !/^\+?[0-9\s\-()]{7,20}$/.test(b.phone)) return bad('phone', 'Please enter your phone number for this payment method.');
+    formError.hidden = true;
+    return b;
+  }
+
+  function paidNow() {
+    history.replaceState(null, '', `?t=${encodeURIComponent(token)}`);
+    show('paid');
+  }
+  function oops(e: unknown) {
+    show('ready');
+    formError.textContent = e instanceof Error ? e.message : 'Something went wrong. Please try again.';
+    formError.hidden = false;
+  }
+
+  async function payRazorpay(link: PayLink) {
+    const b = buyer(false);
+    if (!b) return;
+    try {
+      await loadScript('https://checkout.razorpay.com/v1/checkout.js');
+      const order = await call<{ orderId: string; amountMinor: number; currency: string }>('/razorpay', b);
+      const rzp = new window.Razorpay!({
+        key: link.razorpayKeyId,
+        order_id: order.orderId,
+        amount: order.amountMinor,
+        currency: order.currency,
+        name: link.businessName,
+        description: link.purpose,
+        prefill: { name: b.name, email: b.email, contact: b.phone },
+        theme: { color: '#4a2a33' },
+        handler: async (r: Record<string, string>) => {
+          show('working');
+          try {
+            await call('/razorpay/verify', { razorpay_order_id: r.razorpay_order_id, razorpay_payment_id: r.razorpay_payment_id, razorpay_signature: r.razorpay_signature });
+            paidNow();
+          } catch (e) {
+            oops(e);
+          }
+        },
+      });
+      rzp.on('payment.failed', () => oops(new Error('The payment did not go through. You have not been charged — please try again.')));
+      rzp.open();
+    } catch (e) {
+      oops(e);
+    }
+  }
+
+  async function payCashfree() {
+    const b = buyer(true);
+    if (!b) return;
+    try {
+      await loadScript('https://sdk.cashfree.com/js/v3/cashfree.js');
+      const { paymentSessionId, mode } = await call<{ paymentSessionId: string; mode: string }>('/cashfree', b);
+      const result = await window.Cashfree!({ mode }).checkout({ paymentSessionId, redirectTarget: '_self' });
+      if (result?.error) oops(new Error(result.error.message));
+    } catch (e) {
+      oops(e);
+    }
+  }
+
+  async function mountPaypal(link: PayLink) {
+    try {
+      await loadScript(`https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(link.paypalClientId!)}&currency=${link.currency}&intent=capture&components=buttons`);
+      await window.paypal!.Buttons({
+        style: { layout: 'vertical', color: 'black', shape: 'rect', label: 'pay', height: 48 },
+        createOrder: async () => {
+          const f = new FormData(form);
+          const { orderId } = await call<{ orderId: string }>('/paypal', { name: String(f.get('name') ?? '').trim() || 'PayPal customer', email: String(f.get('email') ?? '').trim() });
+          return orderId;
+        },
+        onApprove: async (data: { orderID: string }) => {
+          show('working');
+          try {
+            await call('/paypal/capture', { orderId: data.orderID });
+            paidNow();
+          } catch (e) {
+            oops(e);
+          }
+        },
+        onError: () => oops(new Error('PayPal could not complete the payment. Please try again.')),
+      }).render('#paypal-buttons');
+    } catch {
+      $('[data-gateway="PAYPAL"]').hidden = true;
+    }
+  }
+
+  async function init() {
+    if (!token) return fail('This link is incomplete', 'Please open the full link we sent you, or ask us for a new one.');
+    let link: PayLink;
+    try {
+      // Returning from Cashfree's page: confirm before showing anything.
+      const cf = params.get('cf_order_id');
+      if (cf) {
+        show('working');
+        const r = await call<{ status: string }>('/cashfree/confirm', { orderId: cf });
+        if (r.status === 'PAID') {
+          link = await call<PayLink>('');
+          fill(link);
+          return paidNow();
+        }
+      }
+      link = await call<PayLink>('');
+    } catch (e) {
+      const status = (e as { status?: number }).status;
+      return status === 404
+        ? fail('This link can’t be found', 'Please check you opened the full link, or ask us for a new one.')
+        : fail('We couldn’t load this payment', 'Please refresh the page in a moment. If it keeps happening, message us on WhatsApp.');
+    }
+
+    fill(link);
+    if (link.status === 'PAID') return show('paid');
+    if (link.status !== 'OPEN') {
+      return fail(link.status === 'EXPIRED' ? 'This link has expired' : 'This link is no longer active', 'Please ask us for a new payment link.');
+    }
+
+    if (link.prefill) {
+      for (const [k, v] of Object.entries(link.prefill)) if (v) form.querySelector<HTMLInputElement>(`[name=${k}]`)!.value = v;
+    }
+    if (link.gateways.includes('CASHFREE') && !link.gateways.includes('RAZORPAY')) $('[data-phone-note]').textContent = '(needed for UPI)';
+    for (const g of link.gateways) $(`[data-gateway="${g}"]`).hidden = false;
+    $('[data-no-gateway]').hidden = link.gateways.length > 0;
+    $('[data-buyer]').hidden = link.gateways.length === 0;
+    $('[data-gateway="RAZORPAY"]').addEventListener('click', () => payRazorpay(link));
+    $('[data-gateway="CASHFREE"]').addEventListener('click', () => payCashfree());
+    show('ready');
+    if (link.gateways.includes('PAYPAL') && link.paypalClientId) void mountPaypal(link);
+  }
+
+  function fill(link: PayLink) {
+    $('[data-amount]').textContent = link.amountLabel;
+    $('[data-purpose]').textContent = link.purpose;
+    if (link.order) {
+      const o = $('[data-order]');
+      o.textContent = `Order ${link.order.number} · ${link.order.title}`;
+      o.hidden = false;
+    }
+    document.title = `Pay ${link.amountLabel} · ${link.businessName}`;
+  }
+
+  init();
+</script>

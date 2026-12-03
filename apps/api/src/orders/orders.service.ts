@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { OPEN_ORDER_STATUSES, type OrderInput, type OrderStatus } from '@satin/shared';
 import { and, asc, between, count, desc, eq, ilike, inArray, isNull, or, sql } from 'drizzle-orm';
@@ -18,7 +19,11 @@ export const labourSql = sql<number>`coalesce((select sum(w.amount_minor) from w
 
 @Injectable()
 export class OrdersService {
-  constructor(@InjectDrizzle() private readonly db: Db, private readonly settings: SettingsService) {}
+  constructor(
+    @InjectDrizzle() private readonly db: Db,
+    private readonly settings: SettingsService,
+    private readonly config: ConfigService,
+  ) {}
 
   async list(q: { q?: string; status?: OrderStatus; page: number; pageSize: number }) {
     const like = q.q ? `%${q.q}%` : undefined;
@@ -49,6 +54,7 @@ export class OrdersService {
       .innerJoin(customers, eq(customers.id, orders.customerId))
       .where(eq(orders.id, id));
     const { order, customer, ...money } = found(row, 'Order');
+    const web = (this.config.get<string>('WEB_ORIGIN') ?? '').split(',')[0].trim(); // first origin = public site
     const [items, orderPayments, links, measurements, orderCosts, labour, orderReminders] = await Promise.all([
       this.db.select().from(orderItems).where(eq(orderItems.orderId, id)).orderBy(asc(orderItems.position)),
       this.db.select().from(payments).where(eq(payments.orderId, id)).orderBy(desc(payments.createdAt)),
@@ -65,7 +71,10 @@ export class OrdersService {
     ]);
     const margin = money.total - money.costTotal - money.labourTotal;
     return {
-      ...order, customer, items, payments: orderPayments, paymentLinks: links, measurements, costs: orderCosts,
+      ...order, customer, items, payments: orderPayments,
+      paymentLinks: links.map((l) => ({ ...l, url: `${web}/pay?t=${l.token}` })),
+      measurements: measurements.map((m) => ({ ...m, url: `${web}/measurements?t=${m.token}` })),
+      costs: orderCosts,
       workLogs: labour.map((l) => ({ ...l.log, workerName: l.workerName })), reminders: orderReminders,
       money: { ...money, balance: money.total - money.paid, margin },
     };

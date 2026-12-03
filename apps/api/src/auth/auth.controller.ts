@@ -64,7 +64,7 @@ export class AuthController {
     if (!(await verifyPassword(body.currentPassword, row?.passwordHash))) throw new UnauthorizedException('Current password is wrong');
     await this.db.update(adminUsers).set({ passwordHash: await hashPassword(body.newPassword) }).where(eq(adminUsers.id, user.id));
     await this.auth.endAllSessions(user.id);
-    const { token } = await this.auth.createSession(user.id, req.headers['user-agent']);
-    req.res?.cookie(sessionCookieName(this.production), token, { httpOnly: true, secure: this.production, sameSite: 'lax', path: '/' });
+    const { token, maxAgeMs } = await this.auth.createSession(user.id, req.headers['user-agent']);
+    req.res?.cookie(sessionCookieName(this.production), token, { httpOnly: true, secure: this.production, sameSite: 'lax', path: '/', maxAge: maxAgeMs });
   }
 }

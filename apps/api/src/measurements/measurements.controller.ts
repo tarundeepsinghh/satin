@@ -3,7 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectDrizzle } from '@nestjs/drizzle';
 import { Throttle } from '@nestjs/throttler';
 import { MEASUREMENT_FIELDS, measurementLinkCreateSchema, measurementSubmitSchema, type MeasurementSubmitInput } from '@satin/shared';
-import { desc, eq } from 'drizzle-orm';
+import { and, desc, eq } from 'drizzle-orm';
 import { z } from 'zod';
 import { CurrentUser, Public, type SessionUser } from '../common/auth.js';
 import { type Db, found, newToken } from '../common/util.js';
@@ -28,13 +28,13 @@ export class MeasurementsController {
   }
 
   @Get()
-  async list(@Query({ schema: z.object({ orderId: z.uuid().optional() }) }) q: { orderId?: string }) {
+  async list(@Query({ schema: z.object({ orderId: z.uuid().optional(), customerId: z.uuid().optional() }) }) q: { orderId?: string; customerId?: string }) {
     const rows = await this.db
       .select({ m: measurementLinks, customerName: customers.name, orderNumber: orders.number })
       .from(measurementLinks)
       .leftJoin(customers, eq(customers.id, measurementLinks.customerId))
       .leftJoin(orders, eq(orders.id, measurementLinks.orderId))
-      .where(q.orderId ? eq(measurementLinks.orderId, q.orderId) : undefined)
+      .where(and(q.orderId ? eq(measurementLinks.orderId, q.orderId) : undefined, q.customerId ? eq(measurementLinks.customerId, q.customerId) : undefined))
       .orderBy(desc(measurementLinks.createdAt))
       .limit(200);
     return rows.map((r) => ({ ...r.m, customerName: r.customerName, orderNumber: r.orderNumber, url: this.url(r.m.token) }));

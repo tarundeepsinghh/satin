@@ -83,7 +83,8 @@ export class PaymentsService {
       .leftJoin(orders, eq(orders.id, payments.orderId))
       .leftJoin(customers, eq(customers.id, orders.customerId))
       .orderBy(desc(payments.createdAt))
-      .limit(300);
+      .limit(300)
+      .then((rows) => rows.map((r) => ({ ...r.payment, orderNumber: r.orderNumber, customerName: r.customerName })));
   }
 
   // ── Public checkout ─────────────────────────────────────────────────────

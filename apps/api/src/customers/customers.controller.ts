@@ -22,7 +22,8 @@ export class CustomersController {
       .where(like ? or(ilike(customers.name, like), ilike(customers.phone, like), ilike(customers.email, like)) : undefined)
       .groupBy(customers.id)
       .orderBy(desc(customers.createdAt))
-      .limit(200);
+      .limit(200)
+      .then((rows) => rows.map((r) => ({ ...r.customer, orderCount: r.orderCount })));
   }
 
   @Get(':id')

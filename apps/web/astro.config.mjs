@@ -2,23 +2,23 @@
 import { defineConfig, envField, fontProviders } from 'astro/config';
 import shopifyRedirects from './src/data/shopify-redirects.json' with { type: 'json' };
 
-import vercel from '@astrojs/vercel';
+import node from '@astrojs/node';
 import tailwindcss from '@tailwindcss/vite';
 
-// Read from the real environment (Vercel project env vars). Local builds fall back to the default.
+// Read from the real environment (server .env / pm2 env). Local builds fall back to the default.
 const { PUBLIC_SITE_URL } = process.env;
 
 // https://astro.build/config
 export default defineConfig({
   // Production domain — drives canonical URLs, OG URLs, sitemap and robots.txt.
-  // Set PUBLIC_SITE_URL in Vercel (Production env) to the real domain.
+  // Set PUBLIC_SITE_URL in the server environment to the real domain.
   site: PUBLIC_SITE_URL || 'https://www.satinbysukhmani.com', // TODO(owner): confirm domain
   trailingSlash: 'never',
 
   // Pages are static by default. Only routes that export `prerender = false`
-  // (e.g. /api/custom-enquiries) run as Vercel functions.
+  // (e.g. /api/custom-enquiries) run on the Node server (dist/server/entry.mjs, behind nginx).
   output: 'static',
-  adapter: vercel(),
+  adapter: node({ mode: 'standalone' }),
 
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
 
@@ -38,6 +38,11 @@ export default defineConfig({
       RESEND_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
       ENQUIRY_TO_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
       ENQUIRY_FROM_EMAIL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Satin API (NestJS). The browser uses PUBLIC_API_URL for /pay and /measurements;
+      // the server forwards enquiries to SATIN_API_URL (e.g. http://127.0.0.1:4100), else PUBLIC_API_URL.
+      PUBLIC_API_URL: envField.string({ context: 'client', access: 'public', optional: true, default: 'http://localhost:4100' }),
+      SATIN_API_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+      ENQUIRY_API_KEY: envField.string({ context: 'server', access: 'secret', optional: true }),
     },
   },
 

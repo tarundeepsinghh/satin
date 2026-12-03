@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
-import { RESEND_API_KEY, ENQUIRY_TO_EMAIL, ENQUIRY_FROM_EMAIL } from 'astro:env/server';
+import { RESEND_API_KEY, ENQUIRY_TO_EMAIL, ENQUIRY_FROM_EMAIL, SATIN_API_URL, ENQUIRY_API_KEY } from 'astro:env/server';
+import { PUBLIC_API_URL } from 'astro:env/client';
 import { Resend } from 'resend';
 import { enquirySchema } from '@/lib/validation';
 import { enquiryEmail } from '@/lib/email';
@@ -9,8 +10,7 @@ export const prerender = false;
 
 const MAX_BYTES = 20_000;
 
-// TODO(deploy): add a Vercel WAF rate-limit rule for POST /api/custom-enquiries
-// (e.g. 5 requests / 10 min per IP). In-memory limits don't work across serverless instances.
+// Rate limiting: nginx `limit_req` on this path (see deploy/nginx), and the API throttles too.
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
@@ -50,26 +50,54 @@ export const POST: APIRoute = async ({ request }) => {
     return json({ ok: false, error: 'Please check the highlighted fields', fieldErrors }, 422);
   }
 
-  if (!RESEND_API_KEY || !ENQUIRY_TO_EMAIL || !ENQUIRY_FROM_EMAIL) {
-    console.error('[enquiry] email env vars missing');
+  const reference = makeReference();
+  const e = parsed.data;
+  const { subject, html, text } = enquiryEmail(e, reference, new Date());
+  const apiBase = SATIN_API_URL || PUBLIC_API_URL;
+  const canSaveToAdmin = Boolean(apiBase && ENQUIRY_API_KEY);
+  const canEmail = Boolean(RESEND_API_KEY && ENQUIRY_TO_EMAIL && ENQUIRY_FROM_EMAIL);
+  if (!canSaveToAdmin && !canEmail) {
+    console.error('[enquiry] neither the Satin API nor email is configured');
     return json({ ok: false, error: 'Enquiries are temporarily unavailable. Please contact us on WhatsApp.' }, 503);
   }
 
-  const reference = makeReference();
-  const { subject, html, text } = enquiryEmail(parsed.data, reference, new Date());
+  // 1. Into the admin: creates the customer + an ENQUIRY order and notifies the team.
+  let saved = false;
+  if (canSaveToAdmin) {
+    try {
+      const res = await fetch(`${apiBase.replace(/\/$/, '')}/public/enquiries`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-enquiry-key': ENQUIRY_API_KEY! },
+        body: JSON.stringify({
+          name: e.name, email: e.email, phone: e.phone, location: e.location, category: e.category, occasion: e.occasion,
+          description: e.description, design: e.design, eventDate: e.eventDate, budget: e.budget, reference, details: text.slice(0, 6000),
+        }),
+        signal: AbortSignal.timeout(8000),
+      });
+      saved = res.ok;
+      if (!res.ok) console.error('[enquiry] api error', reference, res.status);
+    } catch (err) {
+      console.error('[enquiry] api unreachable', reference, (err as Error).name);
+    }
+  }
 
-  const { error } = await new Resend(RESEND_API_KEY).emails.send({
-    from: ENQUIRY_FROM_EMAIL,
-    to: ENQUIRY_TO_EMAIL,
-    replyTo: parsed.data.email,
-    subject,
-    html,
-    text,
-  });
-
-  if (error) {
+  // 2. Email copy to the studio inbox (also the fallback if the API is down).
+  let emailed = false;
+  if (canEmail) {
+    const { error } = await new Resend(RESEND_API_KEY).emails.send({
+      from: ENQUIRY_FROM_EMAIL!,
+      to: ENQUIRY_TO_EMAIL!,
+      replyTo: e.email,
+      subject,
+      html,
+      text,
+    });
+    emailed = !error;
     // Log only the provider error — never the customer's submission.
-    console.error('[enquiry] resend error', reference, error.name);
+    if (error) console.error('[enquiry] resend error', reference, error.name);
+  }
+
+  if (!saved && !emailed) {
     return json({ ok: false, error: 'We could not send your enquiry. Please try again or contact us on WhatsApp.' }, 502);
   }
 

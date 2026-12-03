@@ -1,0 +1,232 @@
+---
+// Made-to-measure: the customer watches the how-to-measure video and sends their measurements
+// (/measurements?t=…). Static shell; the link and fields load from the Satin API in the browser.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { whatsappUrl } from '@/lib/whatsapp';
+
+const help = whatsappUrl('Hi, I have a question about taking my measurements.');
+---
+
+<BaseLayout title="Your measurements" description="Send your measurements to Satin by Sukhmani." noindex>
+  <section class="container-x py-12 md:py-20">
+    <div class="mx-auto max-w-3xl">
+      <div data-state="loading" class="flex flex-col gap-4">
+        <span class="h-10 w-72 animate-pulse bg-line"></span>
+        <span class="aspect-video w-full animate-pulse bg-line/60"></span>
+      </div>
+
+      <div data-state="ready done" hidden class="flex flex-col gap-4">
+        <p class="label">Made to measure</p>
+        <h1 class="font-display text-4xl leading-tight tracking-[0.03em] md:text-5xl" data-greeting>Your measurements</h1>
+        <p class="max-w-xl text-ink/80" data-intro>
+          Watch the short video first — it shows exactly where to place the tape. Measure over light clothing, keep the tape snug but not tight, and ask someone to help if you can.
+        </p>
+        <p data-note class="max-w-xl border-l-2 border-rose pl-4 text-ink/80" hidden></p>
+      </div>
+
+      <div data-state="ready" hidden>
+        <div data-video class="mt-8" hidden></div>
+
+        <form class="mt-12 flex flex-col gap-12" novalidate>
+          <fieldset class="flex flex-wrap items-center gap-4">
+            <legend class="label mb-3 text-ink">I'm measuring in</legend>
+            <label class="cursor-pointer">
+              <input type="radio" name="unit" value="IN" checked class="peer sr-only" />
+              <span class="label inline-flex min-h-11 items-center border border-ink/25 px-5 text-ink transition-colors peer-checked:border-plum peer-checked:bg-plum peer-checked:text-on-plum peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-rose">Inches</span>
+            </label>
+            <label class="cursor-pointer">
+              <input type="radio" name="unit" value="CM" class="peer sr-only" />
+              <span class="label inline-flex min-h-11 items-center border border-ink/25 px-5 text-ink transition-colors peer-checked:border-plum peer-checked:bg-plum peer-checked:text-on-plum peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-rose">Centimetres</span>
+            </label>
+          </fieldset>
+
+          <div data-groups class="flex flex-col gap-12"></div>
+
+          <div class="flex flex-col gap-1.5">
+            <label for="m-notes" class="label text-ink">Anything else? <span class="normal-case tracking-normal text-ink/45">(optional)</span></label>
+            <textarea id="m-notes" name="notes" rows="3" maxlength="1000" placeholder="e.g. I prefer a looser fit at the waist" class="w-full resize-y rounded-none border-0 border-b border-ink/30 bg-transparent px-0 py-2.5 text-base text-ink placeholder:text-ink/35 focus:border-ink focus:ring-0 focus:outline-none"></textarea>
+          </div>
+
+          <p data-form-error role="alert" class="text-sm text-rose" hidden></p>
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+            <button type="submit" class="btn btn-solid min-h-13 bg-ink px-8 text-paper"><span class="label text-paper">Send measurements</span></button>
+            <a href={help} target="_blank" rel="noopener" class="label text-ink/70 underline-offset-4 hover:underline">Need help? WhatsApp us</a>
+          </div>
+        </form>
+      </div>
+
+      <div data-state="done" hidden class="mt-10 flex flex-col gap-4 bg-pink p-8 md:p-10">
+        <p class="label">Received</p>
+        <p class="font-display text-3xl tracking-[0.03em]">Thank you — we have your measurements.</p>
+        <p class="text-ink/80">The atelier will check them and get in touch if anything needs a second look. Spotted a mistake? You can send them again within 7 days.</p>
+        <button type="button" data-edit class="btn btn-line mt-2 self-start border border-ink px-6 py-3"><span class="label">Update measurements</span></button>
+      </div>
+
+      <div data-state="error" hidden class="flex flex-col gap-4 border border-line-strong p-8 md:p-10">
+        <p class="font-display text-3xl tracking-[0.03em]" data-error-title>This link can't be found</p>
+        <p class="text-ink/80" data-error-text>Please open the full link we sent you, or ask us for a new one.</p>
+        <a href={help} target="_blank" rel="noopener" class="btn btn-solid mt-2 self-start bg-ink px-6 py-3 text-paper"><span class="label text-paper">Message us on WhatsApp</span></a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { PUBLIC_API_URL } from 'astro:env/client';
+
+  interface Field { key: string; label: string; hint: string; group: string; required?: boolean }
+  interface Link {
+    businessName: string; videoUrl: string | null; fields: Field[]; customerFirstName: string | null; orderTitle: string | null;
+    note: string | null; submitted: boolean; unit: 'IN' | 'CM' | null; values: Record<string, number> | null;
+  }
+
+  const token = new URLSearchParams(location.search).get('t') ?? '';
+  const url = `${PUBLIC_API_URL.replace(/\/$/, '')}/public/measurements/${encodeURIComponent(token)}`;
+  const $ = <T extends Element = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+  const form = $<HTMLFormElement>('form');
+  const formError = $('[data-form-error]');
+  const input =
+    'w-full rounded-none border-0 border-b border-ink/30 bg-transparent px-0 py-2 text-lg text-ink tabular-nums placeholder:text-ink/30 focus:border-ink focus:ring-0 focus:outline-none aria-[invalid=true]:border-rose';
+
+  function show(state: 'loading' | 'ready' | 'done' | 'error') {
+    document.querySelectorAll<HTMLElement>('[data-state]').forEach((el) => (el.hidden = !el.dataset.state!.split(' ').includes(state)));
+  }
+  function fail(title: string, text: string) {
+    $('[data-error-title]').textContent = title;
+    $('[data-error-text]').textContent = text;
+    show('error');
+  }
+
+  /** YouTube / Vimeo → privacy-friendly embed; .mp4/.webm → native video; anything else → a link. */
+  function renderVideo(src: string) {
+    const box = $('[data-video]');
+    const yt = src.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([\w-]{11})/);
+    const vimeo = src.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+    if (yt || vimeo) {
+      const frame = Object.assign(document.createElement('iframe'), {
+        src: yt ? `https://www.youtube-nocookie.com/embed/${yt[1]}?rel=0` : `https://player.vimeo.com/video/${vimeo![1]}`,
+        title: 'How to take your measurements',
+        allow: 'fullscreen; picture-in-picture',
+        loading: 'lazy',
+        className: 'aspect-video w-full bg-plum',
+      });
+      box.append(frame);
+    } else if (/\.(mp4|webm)(\?|$)/i.test(src)) {
+      const v = Object.assign(document.createElement('video'), { src, controls: true, preload: 'metadata', className: 'aspect-video w-full bg-plum' });
+      v.setAttribute('playsinline', '');
+      box.append(v);
+    } else {
+      const a = Object.assign(document.createElement('a'), { href: src, target: '_blank', rel: 'noopener', className: 'label underline', textContent: 'Watch the how-to-measure video →' });
+      box.append(a);
+    }
+    box.hidden = false;
+  }
+
+  function renderFields(link: Link) {
+    const groups = $('[data-groups]');
+    const byGroup = new Map<string, Field[]>();
+    for (const f of link.fields) byGroup.set(f.group, [...(byGroup.get(f.group) ?? []), f]);
+    for (const [group, fields] of byGroup) {
+      const fs = document.createElement('fieldset');
+      fs.className = 'flex flex-col gap-6';
+      fs.innerHTML = `<legend class="label mb-6 text-ink"></legend><div class="grid gap-x-10 gap-y-7 sm:grid-cols-2"></div>`;
+      fs.querySelector('legend')!.textContent = group;
+      const grid = fs.querySelector('div')!;
+      for (const f of fields) {
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-col gap-1.5';
+        wrap.innerHTML = `
+          <label class="label text-ink" for="m-${f.key}"></label>
+          <div class="flex items-baseline gap-2"><input id="m-${f.key}" name="${f.key}" inputmode="decimal" autocomplete="off" class="${input}" aria-describedby="m-${f.key}-hint" /><span data-unit class="text-sm text-ink/50">in</span></div>
+          <p id="m-${f.key}-hint" class="text-xs text-ink/55"></p>`;
+        wrap.querySelector('label')!.innerHTML = f.required ? `${escape(f.label)}<span class="text-rose" aria-hidden="true"> *</span>` : `${escape(f.label)} <span class="normal-case tracking-normal text-ink/45">(optional)</span>`;
+        wrap.querySelector('p')!.textContent = f.hint;
+        if (f.required) wrap.querySelector('input')!.required = true;
+        if (link.values?.[f.key] !== undefined) wrap.querySelector('input')!.value = String(link.values[f.key]);
+        grid.append(wrap);
+      }
+      groups.append(fs);
+    }
+  }
+  const escape = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+
+  function syncUnit() {
+    const unit = (form.elements.namedItem('unit') as RadioNodeList).value;
+    document.querySelectorAll('[data-unit]').forEach((el) => (el.textContent = unit === 'CM' ? 'cm' : 'in'));
+  }
+
+  async function init() {
+    if (!token) return fail('This link is incomplete', 'Please open the full link we sent you, or ask us for a new one.');
+    let link: Link;
+    try {
+      const res = await fetch(url);
+      if (!res.ok) throw Object.assign(new Error(), { status: res.status });
+      link = await res.json();
+    } catch (e) {
+      return (e as { status?: number }).status === 404
+        ? fail('This link can’t be found', 'Please open the full link we sent you, or ask us for a new one.')
+        : fail('We couldn’t load this page', 'Please refresh in a moment. If it keeps happening, message us on WhatsApp.');
+    }
+
+    if (link.customerFirstName) $('[data-greeting]').textContent = `${link.customerFirstName}, let's get your fit right`;
+    if (link.orderTitle) $('[data-intro]').insertAdjacentText('afterbegin', `For your ${link.orderTitle}. `);
+    if (link.note) {
+      $('[data-note]').textContent = link.note;
+      $('[data-note]').hidden = false;
+    }
+    if (link.videoUrl) renderVideo(link.videoUrl);
+    else $('[data-intro]').lastChild!.textContent = 'Each measurement below says exactly where to place the tape. Measure over light clothing, keep the tape snug but not tight, and ask someone to help if you can.';
+    renderFields(link);
+    if (link.unit) (form.querySelector(`input[name=unit][value=${link.unit}]`) as HTMLInputElement).checked = true;
+    syncUnit();
+    form.addEventListener('change', (e) => (e.target as HTMLInputElement).name === 'unit' && syncUnit());
+    $('[data-edit]').addEventListener('click', () => {
+      show('ready');
+      form.scrollIntoView({ behavior: 'smooth' });
+    });
+    show(link.submitted ? 'done' : 'ready');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const unit = (form.elements.namedItem('unit') as RadioNodeList).value;
+      const values: Record<string, number> = {};
+      let firstBad: HTMLInputElement | null = null;
+      for (const f of link.fields) {
+        const el = form.elements.namedItem(f.key) as HTMLInputElement;
+        const raw = el.value.trim().replace(',', '.');
+        const n = Number(raw);
+        const ok = raw === '' ? !f.required : Number.isFinite(n) && n > 0 && n <= 300;
+        el.setAttribute('aria-invalid', String(!ok));
+        if (!ok) firstBad ??= el;
+        else if (raw !== '') values[f.key] = n;
+      }
+      if (firstBad) {
+        formError.textContent = 'Please fill in the marked measurements with numbers only (e.g. 34.5).';
+        formError.hidden = false;
+        firstBad.focus();
+        return;
+      }
+      formError.hidden = true;
+      const button = form.querySelector('button[type=submit]') as HTMLButtonElement;
+      button.disabled = true;
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ unit, values, notes: (form.elements.namedItem('notes') as HTMLTextAreaElement).value }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(Array.isArray(data.message) ? data.message.join(' ') : (data.message ?? 'Please try again.'));
+        show('done');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } catch (err) {
+        formError.textContent = (err as Error).message || 'We couldn’t send your measurements. Please try again.';
+        formError.hidden = false;
+      } finally {
+        button.disabled = false;
+      }
+    });
+  }
+
+  init();
+</script>

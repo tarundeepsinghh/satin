@@ -3,7 +3,7 @@
 // so adding a status later needs no enum migration.
 import type {
   CostCategory, Currency, Gateway, MeasurementUnit, OrderStatus, PaymentLinkStatus, PaymentMethod, PaymentStatus,
-  Size, UserRole, WageType, WorkerSkill,
+  Availability, Size, UserRole, WageType, WorkerSkill,
 } from '@satin/shared';
 import { sql } from 'drizzle-orm';
 import {
@@ -225,3 +225,46 @@ export const settings = pgTable('settings', {
   value: jsonb().notNull(),
   updatedAt: updatedAt(),
 });
+
+// ── Website catalogue ─────────────────────────────────────────────────────
+type Img = { src: string; alt: string };
+type Seo = { title?: string | null; description?: string | null };
+
+export const collections = pgTable('collections', {
+  id: id(),
+  slug: text().notNull().unique(),
+  name: text().notNull(),
+  summary: text().notNull(),
+  description: text().notNull().default(''),
+  numeral: text(),
+  cover: jsonb().$type<Img | null>(),
+  featured: boolean().notNull().default(false),
+  hidden: boolean().notNull().default(false),
+  sortOrder: integer().notNull().default(100),
+  seo: jsonb().$type<Seo>().notNull().default({}),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const products = pgTable('products', {
+  id: id(),
+  slug: text().notNull().unique(),
+  name: text().notNull(),
+  collectionId: uuid().notNull().references(() => collections.id, { onDelete: 'restrict' }),
+  summary: text().notNull(),
+  description: text().notNull().default(''),
+  images: jsonb().$type<Img[]>().notNull().default([]),
+  /** Whole rupees; null = price not shown. */
+  price: integer(),
+  priceFrom: boolean().notNull().default(true),
+  availability: text().$type<Availability>().notNull().default('made-to-order'),
+  customisable: boolean().notNull().default(true),
+  customisationNotes: text(),
+  materials: jsonb().$type<string[]>().notNull().default([]),
+  featured: boolean().notNull().default(false),
+  hidden: boolean().notNull().default(false),
+  sortOrder: integer().notNull().default(100),
+  seo: jsonb().$type<Seo>().notNull().default({}),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+}, (t) => [index().on(t.collectionId)]);

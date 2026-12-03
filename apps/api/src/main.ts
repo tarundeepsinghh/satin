@@ -4,6 +4,7 @@ import { NestFactory } from '@nestjs/core';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import cookieParser from 'cookie-parser';
 import { AppModule, ObserveInstrument } from './app.module.js';
+import { uploadDir } from './catalog/images.js';
 import type { Env } from './config/env.js';
 
 async function bootstrap() {
@@ -21,6 +22,8 @@ async function bootstrap() {
   app.enableCors({ origin: origins, credentials: true });
   app.useGlobalPipes(new StandardSchemaValidationPipe());
   app.enableShutdownHooks();
+  // Product photos: content-hash names, so they can be cached forever.
+  app.useStaticAssets(uploadDir(), { prefix: '/uploads/', maxAge: '365d', immutable: true, index: false });
 
   await app.listen(config.get('PORT', { infer: true }));
 }

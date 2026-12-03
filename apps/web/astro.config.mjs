@@ -3,10 +3,17 @@ import { defineConfig, envField, fontProviders } from 'astro/config';
 import shopifyRedirects from './src/data/shopify-redirects.json' with { type: 'json' };
 
 import node from '@astrojs/node';
+import { mergeSiteContent } from '@satin/shared';
+import { existsSync, readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 
 // Read from the real environment (server .env / pm2 env). Local builds fall back to the default.
-const { PUBLIC_SITE_URL } = process.env;
+const { PUBLIC_SITE_URL, ASTRO_OUT_DIR } = process.env;
+
+// Homepage copy, photo picks, contact details and SEO defaults edited in the admin
+// (synced by scripts/sync-catalog.mjs), compiled in as __SATIN_CONTENT__.
+const synced = existsSync('./.catalog/content.json') ? JSON.parse(readFileSync('./.catalog/content.json', 'utf8')) : null;
+const siteContent = mergeSiteContent(synced);
 
 // https://astro.build/config
 export default defineConfig({
@@ -14,6 +21,8 @@ export default defineConfig({
   // Set PUBLIC_SITE_URL in the server environment to the real domain.
   site: PUBLIC_SITE_URL || 'https://www.satinbysukhmani.com', // TODO(owner): confirm domain
   trailingSlash: 'never',
+  // Publishing builds into a fresh folder and swaps it in (deploy/publish-site.sh), so the live site never serves a half-built dist.
+  outDir: ASTRO_OUT_DIR || './dist',
 
   // Pages are static by default. Only routes that export `prerender = false`
   // (e.g. /api/custom-enquiries) run on the Node server (dist/server/entry.mjs, behind nginx).
@@ -62,5 +71,6 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    define: { __SATIN_CONTENT__: JSON.stringify(siteContent) },
   },
 });

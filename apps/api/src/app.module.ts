@@ -9,6 +9,9 @@ import { sql } from 'drizzle-orm';
 import { drizzle } from 'drizzle-orm/node-postgres';
 import { AuthController } from './auth/auth.controller.js';
 import { AuthService } from './auth/auth.service.js';
+import {
+  CollectionsController, ProductsController, PublicCatalogController, SearchController, SiteController, SiteService, UploadsController,
+} from './catalog/catalog.js';
 import { SessionGuard } from './auth/session.guard.js';
 import { Public } from './common/auth.js';
 import type { Db } from './common/util.js';
@@ -68,9 +71,10 @@ class HealthController {
     CustomersController, OrdersController, PaymentsController, PublicPayController, WebhooksController,
     MeasurementsController, PublicMeasurementsController, CostsController, WorkersController, RemindersController,
     ReportsController, EnquiriesController,
+    ProductsController, CollectionsController, UploadsController, SiteController, SearchController, PublicCatalogController,
   ],
   providers: [
-    AuthService, SettingsService, NotificationsService, OrdersService, Gateways, PaymentsService, ReminderJob,
+    AuthService, SettingsService, NotificationsService, OrdersService, Gateways, PaymentsService, ReminderJob, SiteService,
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: SessionGuard },
   ],

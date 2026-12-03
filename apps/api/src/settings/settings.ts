@@ -18,7 +18,7 @@ export class SettingsService {
 
   async all(): Promise<SettingsInput> {
     const rows = await this.db.select().from(settings);
-    const stored = Object.fromEntries(rows.map((r) => [r.key, r.value]));
+    const stored = Object.fromEntries(rows.filter((r) => r.key in DEFAULT_SETTINGS).map((r) => [r.key, r.value]));
     return { ...DEFAULT_SETTINGS, ...stored } as SettingsInput;
   }
 

@@ -15,6 +15,10 @@ export const envSchema = z.object({
   TZ: z.string().default('Asia/Kolkata'),
   /** Shared secret the storefront server sends when forwarding website enquiries. */
   ENQUIRY_API_KEY: optional,
+  /** Where uploaded product photos are stored (served at /uploads). */
+  UPLOAD_DIR: z.string().default('./uploads'),
+  /** Shell command the admin's Publish button runs to rebuild the storefront (see deploy/publish-site.sh). */
+  SITE_REBUILD_COMMAND: optional,
 
   RAZORPAY_KEY_ID: optional,
   RAZORPAY_KEY_SECRET: optional,

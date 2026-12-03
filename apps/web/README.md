@@ -86,7 +86,7 @@ docs/                     content brief (Word) for the owner to fill in
 
 ## Editing content
 
-**Add or edit a design.** Create or edit `src/content/designs/<slug>.md` and put its photos in `src/assets/designs/<slug>/`. The file name becomes the URL. Leave out `price` to show "Price on request". `draft: true` keeps a design out of search engines and the sitemap.
+**Add or edit a design.** In the admin: **Website → Products**, then **Publish**. The storefront build pulls products, collections, homepage picks and copy, contact details and SEO defaults from the API (`pnpm sync` → `.catalog/`, git-ignored); `astro.config.mjs` compiles the site content in as `__SATIN_CONTENT__`. Without a synced `.catalog/` (no API), the build falls back to the Markdown in `src/content/` and the defaults in `@satin/shared`, which is also what `pnpm db:import-catalog` loads into the database the first time.
 
 **Choose which photos appear where.** Edit the `[design, photo number]` picks in `src/config/editorial.ts`.
 

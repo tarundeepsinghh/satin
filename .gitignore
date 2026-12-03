@@ -26,3 +26,11 @@ pnpm-debug.log*
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Storefront catalogue synced from the API at build time
+apps/web/.catalog/
+apps/web/.catalog-next/
+apps/web/dist-next/
+apps/web/dist-old/
+# Uploaded product photos
+apps/api/uploads/

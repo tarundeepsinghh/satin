@@ -54,6 +54,9 @@ DATABASE_URL=postgres://dbmasteruser:<password>@<endpoint>:5432/satin?sslmode=ve
 ADMIN_ORIGIN=https://admin.satinbysukhmani.com
 WEB_ORIGIN=https://www.satinbysukhmani.com
 ENQUIRY_API_KEY=<random secret A>
+# Website catalogue: product photos, and what the admin's Publish button runs
+UPLOAD_DIR=./uploads
+SITE_REBUILD_COMMAND=bash ../../deploy/publish-site.sh
 # Payment gateways: fill in the ones you use (see section 6)
 RAZORPAY_KEY_ID=
 RAZORPAY_KEY_SECRET=
@@ -92,6 +95,7 @@ ENQUIRY_FROM_EMAIL=
 
 ```ini
 NEXT_PUBLIC_API_URL=https://api.satinbysukhmani.com
+NEXT_PUBLIC_SITE_URL=https://www.satinbysukhmani.com
 ```
 
 ## 4. First deploy
@@ -103,6 +107,11 @@ pm2 startup systemd -u ubuntu --hp /home/ubuntu   # run the command it prints, s
 
 # The owner's admin login (choose your own password; at least 10 characters)
 (cd apps/api && pnpm db:seed --email you@example.com --name "Sukhmani Kaur" --password '<your password>')
+
+# Move the catalogue (products, collections, photos) from the repo's Markdown into the database, once.
+# From then on it is edited in the admin (Website → Products). Then rebuild the storefront from it:
+(cd apps/api && pnpm db:import-catalog)
+bash deploy/publish-site.sh
 ```
 
 nginx and HTTPS:
@@ -125,6 +134,12 @@ cd ~/satin && bash deploy/deploy.sh
 ```
 
 It pulls `main`, rebuilds, applies any new database migrations and reloads pm2 without downtime for the storefront. Logs: `pm2 logs satin-api`, `pm2 logs satin-web`.
+
+### Publishing website changes
+
+Products, collections, the homepage and SEO are edited in the admin under **Website**. They reach the live site when someone presses **Publish** in the admin header: the API runs `deploy/publish-site.sh`, which pulls the catalogue from the API (`pnpm sync` in `apps/web` → `apps/web/.catalog/`), builds the storefront into `dist-next` and swaps it in only if the build succeeds. It takes a minute or two; the Publish menu shows progress and, if it fails, the build log.
+
+Product photos live in `apps/api/uploads` (served by nginx at `/uploads/`). Back that folder up with the database, e.g. a nightly `rsync` or Lightsail instance snapshots.
 
 ## 6. Payment gateways
 

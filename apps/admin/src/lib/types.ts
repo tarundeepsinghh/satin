@@ -80,3 +80,23 @@ export interface CalendarData {
 }
 
 export interface Settings { businessName: string; measurementVideoUrl: string | null; reminderLeadDays: number[]; notifyEmail: string | null }
+
+// ── Website catalogue ─────────────────────────────────────────────────────
+export type { Availability, Pick, SiteContent } from "@satin/shared";
+export interface CatalogImage { src: string; alt: string }
+export interface Seo { title?: string | null; description?: string | null }
+export interface Collection {
+  id: string; slug: string; name: string; summary: string; description: string; numeral: string | null; cover: CatalogImage | null;
+  featured: boolean; hidden: boolean; sortOrder: number; seo: Seo; productCount?: number;
+}
+export interface ProductRow {
+  id: string; slug: string; name: string; collectionId: string; collectionName: string; images: CatalogImage[]; price: number | null;
+  priceFrom: boolean; availability: import("@satin/shared").Availability; featured: boolean; hidden: boolean; sortOrder: number; updatedAt: string;
+}
+export interface Product extends Omit<ProductRow, "collectionName" | "updatedAt"> {
+  summary: string; description: string; customisable: boolean; customisationNotes: string | null; materials: string[]; seo: Seo;
+}
+export interface PublishStatus {
+  state: "idle" | "running" | "ok" | "failed"; startedAt?: string; finishedAt?: string; log: string;
+  configured: boolean; changedAt: string | null; publishedAt: string | null; pending: boolean;
+}

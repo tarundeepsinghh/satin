@@ -2,11 +2,14 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
-  BarChart3, CalendarDays, CreditCard, LayoutDashboard, LogOut, Menu, Ruler, Scissors, Settings, ShoppingBag, Users, Wallet,
+  BarChart3, CalendarDays, CreditCard, FolderOpen, Globe, Home, LayoutDashboard, LogOut, Menu, Ruler, Scissors, Settings, Shirt,
+  ShoppingBag, Users, Wallet,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { CommandMenu } from "@/components/command-menu";
 import { NotificationBell } from "@/components/notifications";
+import { PublishButton } from "@/components/publish-button";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
@@ -28,6 +31,13 @@ const NAV = [
   { href: "/settings/", label: "Settings", icon: Settings },
 ];
 
+const WEBSITE_NAV = [
+  { href: "/products/", label: "Products", icon: Shirt },
+  { href: "/collections/", label: "Collections", icon: FolderOpen },
+  { href: "/homepage/", label: "Homepage", icon: Home },
+  { href: "/site/", label: "Site & SEO", icon: Globe },
+];
+
 export function useMe() {
   return useQuery({ queryKey: ["me"], queryFn: () => api.get<Me>("/auth/me"), staleTime: 5 * 60_000 });
 }
@@ -35,8 +45,10 @@ export function useMe() {
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
-    <nav className="flex flex-col gap-0.5 px-3">
-      {NAV.map(({ href, label, icon: Icon }) => {
+    <nav className="flex flex-col gap-0.5 overflow-y-auto px-3 pb-6">
+      {[...NAV, null, ...WEBSITE_NAV].map((item) => {
+        if (!item) return <p key="web" className="mt-4 mb-1 px-3 text-[10px] tracking-[0.3em] text-sidebar-foreground/55 uppercase">Website</p>;
+        const { href, label, icon: Icon } = item;
         const active = href === "/" ? pathname === "/" : pathname.startsWith(href.replace(/\/$/, ""));
         return (
           <Link
@@ -102,6 +114,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </Sheet>
           <p className="font-heading text-lg tracking-[0.25em] text-primary uppercase lg:hidden">Satin</p>
           <div className="ml-auto flex items-center gap-1">
+            <CommandMenu />
+            <PublishButton />
             <NotificationBell />
             <DropdownMenu>
               <DropdownMenuTrigger render={<Button variant="ghost" size="sm" className="gap-2" />}>

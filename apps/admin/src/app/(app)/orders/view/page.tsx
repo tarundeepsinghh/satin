@@ -4,7 +4,7 @@ import {
   COST_CATEGORY_LABELS, GATEWAY_LABELS, ORDER_STATUS_LABELS, ORDER_STATUSES, type OrderStatus, PAYMENT_METHOD_LABELS, reminderSchema,
 } from "@satin/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Link2, Mail, MessageCircle, Pencil, Phone, Plus, Ruler, Trash2, X } from "lucide-react";
+import { Check, ClipboardList, FileText, Link2, Mail, MessageCircle, Pencil, Phone, Plus, Ruler, Trash2, X } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useState } from "react";
@@ -89,6 +89,12 @@ function OrderView() {
           </NativeSelect>
           <Button variant="outline" render={<Link href={`/orders/edit/?id=${o.id}`} />}>
             <Pencil /> Edit
+          </Button>
+          <Button variant="outline" render={<a href={`/print/?id=${o.id}&kind=invoice`} target="_blank" rel="noreferrer" />}>
+            <FileText /> Invoice
+          </Button>
+          <Button variant="outline" render={<a href={`/print/?id=${o.id}&kind=job`} target="_blank" rel="noreferrer" />}>
+            <ClipboardList /> Job card
           </Button>
           <Button onClick={() => setDialog("link")}>
             <Link2 /> Request payment

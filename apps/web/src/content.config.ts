@@ -1,6 +1,11 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
+import { existsSync } from 'node:fs';
+
+// The admin-managed catalogue synced from the API (scripts/sync-catalog.mjs) wins; the Markdown
+// in src/content is the fallback for builds without the API.
+const base = (dir: string) => (existsSync(`./.catalog/${dir}`) ? `./.catalog/${dir}` : `./src/content/${dir}`);
 
 // One Markdown file per collection / design. The file name is the URL slug.
 // Markdown body = long-form description (rendered on the page).
@@ -14,7 +19,7 @@ const seo = z
   .optional();
 
 const collectionEntries = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/collections' }),
+  loader: glob({ pattern: '**/*.md', base: base('collections') }),
   schema: ({ image }) =>
     z.object({
       name: z.string(),
@@ -30,7 +35,7 @@ const collectionEntries = defineCollection({
 });
 
 const designEntries = defineCollection({
-  loader: glob({ pattern: '**/*.md', base: './src/content/designs' }),
+  loader: glob({ pattern: '**/*.md', base: base('designs') }),
   schema: ({ image }) =>
     z.object({
       name: z.string(),

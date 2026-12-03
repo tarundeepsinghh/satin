@@ -7,7 +7,7 @@ One repository, three apps and a shared package (pnpm workspace):
 | App | What it is | Stack | Local URL |
 | --- | --- | --- | --- |
 | [`apps/web`](apps/web/README.md) | Public storefront: collections, designs, custom-made enquiries, plus the customer pages for payments (`/pay`) and measurements (`/measurements`) | Astro 7, Tailwind 4, Node adapter | http://localhost:4321 |
-| `apps/admin` | Atelier admin: orders, calendar, payments, measurements, costing, karigars, reports | Next.js 16 (static export), shadcn/ui, TanStack Query, FullCalendar, Recharts | http://localhost:3001 |
+| `apps/admin` | Atelier admin: orders, calendar, payments, measurements, costing, karigars, reports, and the website's products and content | Next.js 16 (static export), shadcn/ui, TanStack Query, FullCalendar, Recharts | http://localhost:3001 |
 | `apps/api` | Backend for both: data, auth, payment gateways, reminders | NestJS 12, Drizzle ORM, PostgreSQL 17 | http://localhost:4100 |
 | `packages/shared` | Enums, money helpers, measurement fields and Zod schemas used by all three | TypeScript, Zod 4 | |
 
@@ -20,6 +20,8 @@ One repository, three apps and a shared package (pnpm workspace):
 - **Costing**: fabric, embroidery, dyeing, trims… per order, plus monthly overheads, so each order shows its real margin.
 - **Karigars**: artisans, their wage type (per piece, daily, monthly), work logged against orders, wages paid and the balance owed.
 - **Reports**: money in vs out by month, costs by category, profit, collections still due, best-selling designs, and an orders CSV.
+- **Website**: products (photos, prices, availability, SEO) with multi-select hide/show/feature/move/delete, collections, every homepage photo and sentence, contact details and SEO defaults. **Publish** rebuilds the storefront with the changes.
+- **Everyday tools**: Ctrl+K search across orders, customers, products and pages; printable invoices and workshop job cards for each order.
 
 ## Getting started
 
@@ -33,6 +35,7 @@ cp apps/web/.env.example apps/web/.env
 pnpm --filter @satin/shared build
 pnpm db:migrate
 (cd apps/api && pnpm db:seed --email owner@satin.local --password satin-local-1234 --demo)   # local login + demo data
+(cd apps/api && pnpm db:import-catalog)   # products + photos from apps/web/src/content into the database
 
 pnpm dev:api                     # http://localhost:4100
 pnpm dev:admin                   # http://localhost:3001  (sign in with the seed login)
@@ -48,6 +51,7 @@ Useful commands:
 | `pnpm build` | Builds every package and app |
 | `pnpm --filter @satin/api test` | API unit tests (Vitest) |
 | `pnpm --filter @satin/api db:generate` | New migration after changing `apps/api/src/db/schema.ts` |
+| `pnpm --filter @satin/web sync` | Pull the catalogue and site content from the API into `apps/web/.catalog/` (the storefront builds from it; without it, from `src/content`) |
 
 ## Deploying
 

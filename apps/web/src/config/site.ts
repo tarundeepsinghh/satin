@@ -1,33 +1,33 @@
 // Central brand + business configuration.
 // TODO(owner): confirm every value marked TODO before launch.
 
+const content = __SATIN_CONTENT__.site;
+
 export const site = {
   name: 'Satin by Sukhmani',
   shortName: 'Satin',
   designerName: 'Sukhmani Kaur',
-  tagline: 'Hand-embroidered Indian couture, made to order.',
-  description:
-    'Satin by Sukhmani is the made-to-order label of designer Sukhmani Kaur — bridal lehengas, anarkalis, sharara sets, co-ords and sarees, finished with hand embroidery.',
+  tagline: content.tagline,
+  description: content.description,
   locale: 'en_IN',
   lang: 'en-IN',
 
-  email: 'TODO@example.com', // TODO(owner)
-  whatsappNumber: '919266019201', // international format, digits only
-  instagramUrl: 'https://www.instagram.com/satinbysukhmani/',
-  instagramHandle: '@satinbysukhmani' as string | undefined,
+  email: content.email ?? 'TODO@example.com', // TODO(owner): set in the admin → Website → Site & SEO
+  whatsappNumber: content.whatsappNumber, // international format, digits only
+  instagramUrl: content.instagramUrl ?? undefined,
+  instagramHandle: content.instagramHandle ?? undefined,
   location: undefined as { city: string; region: string; country: string } | undefined,
 
   /** Show catalogue prices from the Shopify import ("From ₹15,000"). */
-  showPrices: true,
+  showPrices: content.showPrices,
   /** Design shown in the home hero. */
-  heroDesign: 'gulnoor',
-  defaultCustomisationNote: 'Sizes and colours can be customised on request — share your requirements when you enquire.',
+  heroDesign: __SATIN_CONTENT__.home.picks.hero[1][0],
+  defaultCustomisationNote: content.defaultCustomisationNote,
 
   seo: {
-    titleTemplate: '%s | Satin by Sukhmani',
-    defaultTitle: 'Satin by Sukhmani — Hand-Embroidered Designer Indian Wear',
-    defaultDescription:
-      'Designer bridal lehengas, anarkalis, sharara sets and co-ords by Sukhmani Kaur. Hand-embroidered and made to order — enquire on WhatsApp or request a custom outfit.',
+    titleTemplate: content.seo.titleTemplate,
+    defaultTitle: content.seo.defaultTitle,
+    defaultDescription: content.seo.defaultDescription,
     twitterHandle: undefined as string | undefined,
   },
 
@@ -40,7 +40,7 @@ export const site = {
 } as const;
 
 // Hand techniques & fabrics that appear across the catalogue (used in the "Craft" section).
-export const craft = ['Zari', 'Dabka', 'Resham', 'Katdana', 'Gotta Patti', 'Mirror Work', 'Hand Painting', 'Shibori', 'Sequins', 'Pearl Work'];
+export const craft = content.craft;
 
 // Enquiry form options — TODO(owner): confirm categories & budget bands.
 export const outfitCategories = [

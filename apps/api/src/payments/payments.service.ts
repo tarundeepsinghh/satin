@@ -69,10 +69,13 @@ export class PaymentsService {
     const [p] = await this.db
       .insert(payments)
       .values({
-        orderId: input.orderId, method: input.method as PaymentMethod, status: 'CAPTURED', amountMinor: input.amountMinor,
+        orderId: input.orderId, paymentLinkId: input.paymentLinkId ?? null, method: input.method as PaymentMethod, status: 'CAPTURED', amountMinor: input.amountMinor,
         currency: input.currency, reference: input.reference, notes: input.notes, paidAt: new Date(`${input.paidOn}T12:00:00Z`), createdBy: userId,
       })
       .returning();
+    if (input.paymentLinkId) {
+      await this.db.update(paymentLinks).set({ status: 'PAID' }).where(and(eq(paymentLinks.id, input.paymentLinkId), eq(paymentLinks.status, 'OPEN')));
+    }
     return p;
   }
 

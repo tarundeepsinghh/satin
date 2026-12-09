@@ -78,11 +78,14 @@ export const paymentLinkCreateSchema = z.object({
   amountMinor: positiveMinor,
   currency: z.enum(CURRENCIES).default('INR'),
   purpose: text(200).min(1),
-  gateways: z.array(z.enum(GATEWAYS)).min(1),
+  /** Online gateways offered on the checkout page. Empty = requested on WhatsApp (UPI shared in the chat) and recorded by hand when paid. */
+  gateways: z.array(z.enum(GATEWAYS)).max(GATEWAYS.length).default([]),
   expiresOn: optionalDate,
 });
 export const manualPaymentSchema = z.object({
   orderId: id,
+  /** Marks this payment request as paid. */
+  paymentLinkId: id.optional().nullable(),
   amountMinor: positiveMinor,
   currency: z.enum(CURRENCIES).default('INR'),
   method: z.enum(PAYMENT_METHODS),

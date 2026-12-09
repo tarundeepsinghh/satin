@@ -14,7 +14,7 @@ One repository, three apps and a shared package (pnpm workspace):
 ## What the admin does
 
 - **Orders**: customers, pieces, sizes, prices in any currency, delivery and event dates, status from enquiry to delivered. Website enquiries arrive as enquiry orders.
-- **Custom-amount payments**: request any amount (an advance, the balance, a custom piece) and get a checkout link to share on WhatsApp. Customers pay with **Razorpay** (UPI, cards, netbanking, international cards), **PayPal** (non-INR) or **Cashfree** (INR). Cash, UPI-to-phone and bank transfers can be recorded by hand.
+- **Payments**: request any amount (an advance, the balance, a custom piece) on WhatsApp, share UPI in the chat, then **Mark paid** when it arrives; the order's balance updates. Cash and bank transfers are recorded the same way. Online checkout (**Razorpay**, **PayPal**, **Cashfree**) is built in but off until their keys are added: then each request also gets a checkout link.
 - **Calendar**: a full-size calendar of every delivery (coloured by status), customers' event dates and reminders. Reminders are created automatically before each delivery (7, 2 and 0 days by default) and arrive as in-app notifications, with optional browser alerts. WhatsApp Business reminders are planned.
 - **Measurements**: send a made-to-measure customer a link to the how-to-measure video and a measurement form; their answers show on the order.
 - **Costing**: fabric, embroidery, dyeing, trims… per order, plus monthly overheads, so each order shows its real margin.

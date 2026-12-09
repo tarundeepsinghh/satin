@@ -2,7 +2,7 @@
 
 // Dialogs used both on an order's page and on their own section pages.
 import {
-  COST_CATEGORIES, COST_CATEGORY_LABELS, costSchema, CURRENCIES, type Currency, GATEWAY_CURRENCIES, GATEWAY_LABELS, GATEWAYS,
+  COST_CATEGORIES, COST_CATEGORY_LABELS, costSchema, CURRENCIES, type Currency, GATEWAY_CURRENCIES, GATEWAY_LABELS, type Gateway,
   manualPaymentSchema, measurementLinkCreateSchema, PAYMENT_METHOD_LABELS, paymentLinkCreateSchema, WAGE_TYPE_LABELS, workLogSchema,
 } from "@satin/shared";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -63,18 +63,18 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
 }
 
 /** Shows a freshly created customer link with copy + WhatsApp share. */
-function LinkReady({ open, onClose, title, url, message, phone }: { open: boolean; onClose: () => void; title: string; url: string; message: string; phone?: string | null }) {
+function LinkReady({ open, onClose, title, url, message, phone }: { open: boolean; onClose: () => void; title: string; url?: string; message: string; phone?: string | null }) {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle className="font-heading text-xl text-primary">{title}</DialogTitle>
-          <DialogDescription>Send this link to the customer. It opens on the Satin website.</DialogDescription>
+          <DialogDescription>{url ? "Send this link to the customer. It opens on the Satin website." : "Send the amount on WhatsApp and share your UPI in the chat. Mark it paid on the order when the money arrives."}</DialogDescription>
         </DialogHeader>
-        <Input readOnly value={url} onFocus={(e) => e.currentTarget.select()} />
+        {url && <Input readOnly value={url} onFocus={(e) => e.currentTarget.select()} />}
         <div className="flex flex-wrap gap-2">
-          <CopyButton value={url} label="Copy link" />
-          <Button size="sm" render={<a href={waLink(phone, `${message}\n${url}`)} target="_blank" rel="noopener noreferrer" />}>
+          {url && <CopyButton value={url} label="Copy link" />}
+          <Button size="sm" render={<a href={waLink(phone, url ? `${message}\n${url}` : message)} target="_blank" rel="noopener noreferrer" />}>
             <MessageCircle /> Send on WhatsApp
           </Button>
         </div>
@@ -83,7 +83,18 @@ function LinkReady({ open, onClose, title, url, message, phone }: { open: boolea
   );
 }
 
-// ── Payment link (custom amount checkout) ─────────────────────────────────
+// ── Payment request ───────────────────────────────────────────────────────
+/** Gateways with keys on the server. None = payments are requested on WhatsApp and recorded by hand. */
+export const useGateways = () => useQuery({ queryKey: ["gateways"], queryFn: () => api.get<Gateway[]>("/payments/gateways"), staleTime: Infinity });
+
+/** WhatsApp text for a payment request: with a checkout link when gateways are on, else just the amount (UPI is shared in the chat). */
+export function paymentRequestText(l: Pick<PaymentLink, "amountMinor" | "currency" | "purpose" | "gateways">) {
+  const amount = money(l.amountMinor, l.currency);
+  return l.gateways.length
+    ? `Hello from Satin by Sukhmani! Here is your secure payment link for ${l.purpose} (${amount}):`
+    : `Hello from Satin by Sukhmani! The amount due for ${l.purpose} is ${amount}.`;
+}
+
 export function PaymentLinkDialog({
   open, onOpenChange, orderId, customerId, customerPhone, currency: initialCurrency = "INR", amountMinor, purpose,
 }: {
@@ -105,7 +116,9 @@ export function PaymentLinkDialog({
       void refresh();
     },
   });
-  const usable = GATEWAYS.filter((g) => GATEWAY_CURRENCIES[g].includes(currency));
+  const configured = useGateways().data ?? [];
+  const usable = configured.filter((g) => GATEWAY_CURRENCIES[g].includes(currency));
+  const online = configured.length > 0;
 
   return (
     <>
@@ -113,8 +126,8 @@ export function PaymentLinkDialog({
         open={open}
         onOpenChange={onOpenChange}
         title="Request a payment"
-        description="Creates a checkout page for any amount — an advance, the balance, or a custom piece."
-        submitLabel="Create link"
+        description={online ? "Creates a checkout page for any amount — an advance, the balance, or a custom piece." : "Saves the request on the order and opens WhatsApp with the amount. Share your UPI in the chat, then mark it paid when the money arrives."}
+        submitLabel={online ? "Create link" : "Save & continue"}
         onSubmit={(form) => {
           const parsed = paymentLinkCreateSchema.safeParse({
             orderId: orderId ?? (str(form, "orderId") || null),
@@ -122,7 +135,7 @@ export function PaymentLinkDialog({
             amountMinor: minorOf(form, "amount"),
             currency,
             purpose: str(form, "purpose"),
-            gateways: form.getAll("gateways"),
+            gateways: online ? form.getAll("gateways") : [],
             expiresOn: str(form, "expiresOn"),
           });
           if (!parsed.success) return fieldErrors(parsed.error.issues);
@@ -155,12 +168,12 @@ export function PaymentLinkDialog({
                 <Input name="amount" inputMode="decimal" placeholder="15000" defaultValue={amountMinor ? String(amountMinor / 100) : undefined} autoFocus />
               </Field>
             </div>
-            <Field label="What it's for" hint="The customer sees this on the checkout page." error={errors.purpose}>
+            <Field label="What it's for" hint={online ? "The customer sees this on the checkout page." : "Goes into the WhatsApp message."} error={errors.purpose}>
               <Input name="purpose" placeholder="50% advance for the Gulnaar lehenga" defaultValue={purpose} />
             </Field>
-            <Field label="Payment options" error={errors.gateways}>
+            {online && <Field label="Payment options" error={errors.gateways}>
               <div className="grid gap-2">
-                {GATEWAYS.map((g) => {
+                {configured.map((g) => {
                   const ok = usable.includes(g);
                   return (
                     <label key={`${g}-${currency}`} className={`flex items-center gap-2 text-sm ${ok ? "" : "text-muted-foreground"}`}>
@@ -171,10 +184,10 @@ export function PaymentLinkDialog({
                   );
                 })}
               </div>
-            </Field>
-            <Field label="Expires on (optional)" error={errors.expiresOn}>
+            </Field>}
+            {online && <Field label="Expires on (optional)" error={errors.expiresOn}>
               <Input name="expiresOn" type="date" min={todayIso()} />
-            </Field>
+            </Field>}
           </>
         )}
       </FormDialog>
@@ -182,10 +195,10 @@ export function PaymentLinkDialog({
         <LinkReady
           open
           onClose={() => setCreated(null)}
-          title={`Link for ${money(created.amountMinor, created.currency)} is ready`}
-          url={created.url}
+          title={created.gateways.length ? `Link for ${money(created.amountMinor, created.currency)} is ready` : `Request for ${money(created.amountMinor, created.currency)} saved`}
+          url={created.gateways.length ? created.url : undefined}
           phone={customerPhone}
-          message={`Hello from Satin by Sukhmani! Here is your secure payment link for ${created.purpose} (${money(created.amountMinor, created.currency)}):`}
+          message={paymentRequestText(created)}
         />
       )}
     </>
@@ -193,19 +206,23 @@ export function PaymentLinkDialog({
 }
 
 // ── Manual payment (cash, UPI to phone, bank transfer) ────────────────────
-export function ManualPaymentDialog({ open, onOpenChange, orderId, currency, balance }: { open: boolean; onOpenChange: (o: boolean) => void; orderId: string; currency: Currency; balance?: number }) {
+export function ManualPaymentDialog({ open, onOpenChange, orderId, currency, balance, request }: {
+  open: boolean; onOpenChange: (o: boolean) => void; orderId: string; currency: Currency; balance?: number;
+  /** The payment request this settles; it is marked paid. */
+  request?: PaymentLink | null;
+}) {
   const refresh = useInvalidateMoney();
   const record = useMutation({ mutationFn: (body: unknown) => api.post("/payments/manual", body), onSuccess: () => refresh() });
   return (
     <FormDialog
       open={open}
       onOpenChange={onOpenChange}
-      title="Record a payment"
-      description="For money received outside the payment links — cash, UPI to phone, bank transfer."
+      title={request ? `Mark paid: ${request.purpose}` : "Record a payment"}
+      description="Money received by UPI, bank transfer or cash."
       submitLabel="Record payment"
       onSubmit={(form) => {
         const parsed = manualPaymentSchema.safeParse({
-          orderId, currency, amountMinor: minorOf(form, "amount"), method: str(form, "method"), paidOn: str(form, "paidOn"),
+          orderId, paymentLinkId: request?.id ?? null, currency: request?.currency ?? currency, amountMinor: minorOf(form, "amount"), method: str(form, "method"), paidOn: str(form, "paidOn"),
           reference: str(form, "reference"), notes: str(form, "notes"),
         });
         if (!parsed.success) return fieldErrors(parsed.error.issues);
@@ -215,8 +232,8 @@ export function ManualPaymentDialog({ open, onOpenChange, orderId, currency, bal
       {(errors) => (
         <>
           <div className="grid grid-cols-2 gap-3">
-            <Field label={`Amount (${currency})`} error={errors.amountMinor}>
-              <Input name="amount" inputMode="decimal" defaultValue={balance && balance > 0 ? String(balance / 100) : undefined} autoFocus />
+            <Field label={`Amount (${request?.currency ?? currency})`} error={errors.amountMinor}>
+              <Input key={request?.id ?? "balance"} name="amount" inputMode="decimal" defaultValue={request ? String(request.amountMinor / 100) : balance && balance > 0 ? String(balance / 100) : undefined} autoFocus />
             </Field>
             <Field label="Received on" error={errors.paidOn}>
               <Input name="paidOn" type="date" defaultValue={todayIso()} max={todayIso()} />

@@ -16,7 +16,13 @@ const buyerSchema = z.object({
 
 @Controller()
 export class PaymentsController {
-  constructor(private readonly payments: PaymentsService) {}
+  constructor(private readonly payments: PaymentsService, private readonly gateways: Gateways) {}
+
+  /** Online gateways with keys on this server (none = payments are arranged on WhatsApp). */
+  @Get('payments/gateways')
+  configuredGateways() {
+    return this.gateways.configured();
+  }
 
   @Get('payment-links')
   listLinks() {

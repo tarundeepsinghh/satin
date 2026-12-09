@@ -2,10 +2,10 @@
 
 import { GATEWAY_LABELS, PAYMENT_METHOD_LABELS } from "@satin/shared";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { Link2, MessageCircle, X } from "lucide-react";
+import { Check, Link2, MessageCircle, X } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { CopyButton, PaymentLinkDialog, useInvalidateMoney, waLink } from "@/components/dialogs";
+import { CopyButton, ManualPaymentDialog, PaymentLinkDialog, paymentRequestText, useInvalidateMoney, waLink } from "@/components/dialogs";
 import { ConfirmButton } from "@/components/form-dialog";
 import { date, Empty, money, PageHeader } from "@/components/kit";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +21,7 @@ const LINK_TONE: Record<string, "default" | "outline" | "secondary"> = { PAID: "
 export default function PaymentsPage() {
   const refresh = useInvalidateMoney();
   const [creating, setCreating] = useState(false);
+  const [settling, setSettling] = useState<PaymentLink | null>(null);
   const links = useQuery({ queryKey: ["payment-links"], queryFn: () => api.get<PaymentLink[]>("/payment-links") });
   const payments = useQuery({ queryKey: ["payments"], queryFn: () => api.get<Payment[]>("/payments") });
   const cancel = useMutation({ mutationFn: (id: string) => api.patch(`/payment-links/${id}/cancel`), onSuccess: () => refresh() });
@@ -63,17 +64,22 @@ export default function PaymentsPage() {
                         {" · "}
                       </>
                     )}
-                    {l.customerName ?? "No customer"} · {l.gateways.map((g) => GATEWAY_LABELS[g]).join(", ")} · {date(l.createdAt, "d MMM")}
+                    {l.customerName ?? "No customer"} · {l.gateways.map((g) => GATEWAY_LABELS[g]).join(", ") || "Requested on WhatsApp"} · {date(l.createdAt, "d MMM")}
                     {l.paidAt && ` · paid ${date(l.paidAt, "d MMM")}`}
                   </p>
                 </div>
                 <Badge variant={LINK_TONE[l.status]}>{l.status.toLowerCase()}</Badge>
                 {l.status === "OPEN" && (
                   <div className="flex flex-wrap gap-2">
-                    <CopyButton value={l.url} />
-                    <Button size="sm" variant="outline" render={<a href={waLink(null, `Your Satin by Sukhmani payment link (${money(l.amountMinor, l.currency)}):\n${l.url}`)} target="_blank" rel="noopener noreferrer" />}>
+                    {l.gateways.length > 0 && <CopyButton value={l.url} />}
+                    <Button size="sm" variant="outline" render={<a href={waLink(null, l.gateways.length ? `${paymentRequestText(l)}\n${l.url}` : paymentRequestText(l))} target="_blank" rel="noopener noreferrer" />}>
                       <MessageCircle /> WhatsApp
                     </Button>
+                    {l.orderId && (
+                      <Button size="sm" onClick={() => setSettling(l)}>
+                        <Check /> Mark paid
+                      </Button>
+                    )}
                     <ConfirmButton size="sm" variant="ghost" title="Cancel this link?" description="The customer won't be able to pay with it any more." confirmLabel="Cancel link" onConfirm={() => cancel.mutateAsync(l.id)}>
                       <X /> Cancel
                     </ConfirmButton>
@@ -126,6 +132,15 @@ export default function PaymentsPage() {
         </TabsContent>
       </Tabs>
       <PaymentLinkDialog open={creating} onOpenChange={setCreating} />
+      {settling?.orderId && (
+        <ManualPaymentDialog
+          open
+          onOpenChange={(o) => !o && setSettling(null)}
+          orderId={settling.orderId}
+          currency={settling.currency}
+          request={settling}
+        />
+      )}
     </>
   );
 }

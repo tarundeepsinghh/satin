@@ -11,7 +11,7 @@ import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { useMe } from "@/components/app-shell";
 import {
-  CopyButton, CostDialog, ManualPaymentDialog, MeasurementLinkDialog, PaymentLinkDialog, useInvalidateMoney, waLink, WorkLogDialog,
+  CopyButton, CostDialog, ManualPaymentDialog, MeasurementLinkDialog, PaymentLinkDialog, paymentRequestText, useInvalidateMoney, waLink, WorkLogDialog,
 } from "@/components/dialogs";
 import { ConfirmButton, FormDialog, str } from "@/components/form-dialog";
 import { date, Empty, Field, fieldErrors, money, NativeSelect, Stat, StatusBadge, todayIso } from "@/components/kit";
@@ -24,7 +24,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { api } from "@/lib/api";
-import type { OrderDetail } from "@/lib/types";
+import type { OrderDetail, PaymentLink } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 function Row({ children, className }: { children: React.ReactNode; className?: string }) {
@@ -38,6 +38,7 @@ function OrderView() {
   const refresh = useInvalidateMoney();
   const { data: me } = useMe();
   const [dialog, setDialog] = useState<null | "link" | "manual" | "measure" | "cost" | "work" | "reminder">(null);
+  const [settling, setSettling] = useState<PaymentLink | null>(null);
 
   const { data: o, isLoading, error } = useQuery({ queryKey: ["order", id], queryFn: () => api.get<OrderDetail>(`/orders/${id}`), enabled: !!id });
 
@@ -173,8 +174,8 @@ function OrderView() {
                 ))}
               </section>
               <section className="grid gap-2">
-                <h3 className="text-xs tracking-wide text-muted-foreground uppercase">Payment links</h3>
-                {o.paymentLinks.length === 0 && <p className="text-sm text-muted-foreground">No links sent yet.</p>}
+                <h3 className="text-xs tracking-wide text-muted-foreground uppercase">Payment requests</h3>
+                {o.paymentLinks.length === 0 && <p className="text-sm text-muted-foreground">No requests yet.</p>}
                 {o.paymentLinks.map((l) => (
                   <Row key={l.id}>
                     <div className="min-w-0 flex-1">
@@ -182,18 +183,21 @@ function OrderView() {
                         {money(l.amountMinor, l.currency)} · {l.purpose}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {l.gateways.map((g) => GATEWAY_LABELS[g]).join(", ")} · created {date(l.createdAt, "d MMM")}
+                        {l.gateways.map((g) => GATEWAY_LABELS[g]).join(", ") || "Requested on WhatsApp"} · {date(l.createdAt, "d MMM")}
                         {l.expiresOn && ` · expires ${date(l.expiresOn, "d MMM")}`}
                       </p>
                     </div>
                     <Badge variant={l.status === "PAID" ? "default" : "outline"}>{l.status.toLowerCase()}</Badge>
                     {l.status === "OPEN" && (
                       <>
-                        <CopyButton value={l.url} />
-                        <Button size="sm" variant="outline" render={<a href={waLink(c.phone, `Your Satin by Sukhmani payment link (${money(l.amountMinor, l.currency)}):\n${l.url}`)} target="_blank" rel="noopener noreferrer" />}>
+                        {l.gateways.length > 0 && <CopyButton value={l.url} />}
+                        <Button size="sm" variant="outline" render={<a href={waLink(c.phone, l.gateways.length ? `${paymentRequestText(l)}\n${l.url}` : paymentRequestText(l))} target="_blank" rel="noopener noreferrer" />}>
                           <MessageCircle /> WhatsApp
                         </Button>
-                        <ConfirmButton size="sm" variant="ghost" title="Cancel this link?" description="The customer won't be able to pay with it any more." confirmLabel="Cancel link" onConfirm={() => cancelLink.mutateAsync(l.id)}>
+                        <Button size="sm" onClick={() => { setSettling(l); setDialog("manual"); }}>
+                          <Check /> Mark paid
+                        </Button>
+                        <ConfirmButton size="sm" variant="ghost" title="Cancel this request?" description="Closes this request without recording a payment." confirmLabel="Cancel request" onConfirm={() => cancelLink.mutateAsync(l.id)}>
                           <X /> Cancel
                         </ConfirmButton>
                       </>
@@ -388,7 +392,14 @@ function OrderView() {
         amountMinor={m.balance > 0 ? m.balance : undefined}
         purpose={m.paid === 0 ? `Advance for ${o.title}` : `Balance for ${o.title}`}
       />
-      <ManualPaymentDialog open={dialog === "manual"} onOpenChange={(v) => setDialog(v ? "manual" : null)} orderId={o.id} currency={o.currency} balance={m.balance} />
+      <ManualPaymentDialog
+        open={dialog === "manual"}
+        onOpenChange={(v) => { setDialog(v ? "manual" : null); if (!v) setSettling(null); }}
+        orderId={o.id}
+        currency={o.currency}
+        balance={m.balance}
+        request={settling}
+      />
       <MeasurementLinkDialog open={dialog === "measure"} onOpenChange={(v) => setDialog(v ? "measure" : null)} orderId={o.id} customerPhone={c.phone} />
       <CostDialog open={dialog === "cost"} onOpenChange={(v) => setDialog(v ? "cost" : null)} orderId={o.id} />
       <WorkLogDialog key={`work-${dialog === "work"}`} open={dialog === "work"} onOpenChange={(v) => setDialog(v ? "work" : null)} orderId={o.id} />

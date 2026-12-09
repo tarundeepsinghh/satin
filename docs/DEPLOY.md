@@ -57,7 +57,7 @@ ENQUIRY_API_KEY=<random secret A>
 # Website catalogue: product photos, and what the admin's Publish button runs
 UPLOAD_DIR=./uploads
 SITE_REBUILD_COMMAND=bash ../../deploy/publish-site.sh
-# Payment gateways: fill in the ones you use (see section 6)
+# Payment gateways: leave empty for now (payments are requested on WhatsApp). See section 6.
 RAZORPAY_KEY_ID=
 RAZORPAY_KEY_SECRET=
 RAZORPAY_WEBHOOK_SECRET=
@@ -143,7 +143,7 @@ Product photos live in `apps/api/uploads` (served by nginx at `/uploads/`). Back
 
 ## 6. Payment gateways
 
-Each gateway appears on checkout pages only when its keys are set. After changing keys: `pm2 restart satin-api`.
+Optional. Without any keys (the current setup), "Request payment" in the admin sends the amount on WhatsApp, UPI is shared in the chat, and staff press **Mark paid** when the money arrives. Adding a gateway's keys turns on online checkout links for new requests. After changing keys: `pm2 restart satin-api`.
 
 | Gateway | Currencies | Keys | Webhook URL |
 | --- | --- | --- | --- |

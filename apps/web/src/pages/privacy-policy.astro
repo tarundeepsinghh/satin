@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import SectionHead from '@/components/ui/SectionHead.astro';
 import { site } from '@/config/site';
+import { whatsappUrl } from '@/lib/whatsapp';
 
 // TODO(owner): review this policy with your own advisor before launch.
 const updated = '11 October 2026';
@@ -32,7 +33,7 @@ const updated = '11 October 2026';
       </section>
       <section>
         <h2>Your choices</h2>
-        <p>You can ask us to see, correct or delete the information you sent at any time by writing to <a href={`mailto:${site.email}`}>{site.email}</a>.</p>
+        <p>You can ask us to see, correct or delete the information you sent at any time by {site.email ? <>writing to <a href={`mailto:${site.email}`}>{site.email}</a></> : <>messaging us on <a href={whatsappUrl('Hi, I have a question about my data.')} target="_blank" rel="noopener">WhatsApp</a></>}.</p>
       </section>
     </div>
   </article>

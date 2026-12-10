@@ -74,7 +74,7 @@ const navLink = 'label text-ink transition-colors hover:text-rose aria-[current=
   <div class="container-x flex flex-wrap gap-x-6 gap-y-2 pt-6 pb-[max(2rem,env(safe-area-inset-bottom))]">
     <a href={waHello} target="_blank" rel="noopener" class="label link-line text-ink" data-track="whatsapp_click" data-location="menu">WhatsApp</a>
     <a href={site.instagramUrl} target="_blank" rel="noopener" class="label link-line text-ink" data-track="instagram_click" data-location="menu">Instagram</a>
-    <a href={`mailto:${site.email}`} class="label link-line text-ink">Email</a>
+    {site.email && <a href={`mailto:${site.email}`} class="label link-line text-ink">Email</a>}
   </div>
 </dialog>
 

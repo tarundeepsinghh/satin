@@ -19,7 +19,7 @@ export function organizationLd(base: URL) {
     name: site.name,
     url: absoluteUrl('/', base),
     logo: absoluteUrl('/logo.png', base),
-    email: site.email,
+    ...(site.email && { email: site.email }),
     sameAs: [site.instagramUrl],
     ...(site.location && {
       address: {

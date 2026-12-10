@@ -11,7 +11,7 @@ const base = Astro.site!;
 const channels = [
   { label: 'WhatsApp', value: 'Chat with the atelier', href: whatsappUrl('Hi, I found you through your website.'), track: 'whatsapp_click', external: true },
   { label: 'Instagram', value: site.instagramHandle ?? 'Follow the atelier', href: site.instagramUrl, track: 'instagram_click', external: true },
-  { label: 'Email', value: site.email, href: `mailto:${site.email}`, external: false },
+  ...(site.email ? [{ label: 'Email', value: site.email, href: `mailto:${site.email}`, external: false }] : []),
 ];
 ---
 

@@ -36,7 +36,7 @@ const linkCls = 'transition-colors hover:text-white';
       <ul class="flex flex-col gap-2.5 text-sm">
         <li><a href={whatsappUrl('Hi, I found you through your website.')} target="_blank" rel="noopener" class={linkCls} data-track="whatsapp_click" data-location="footer">WhatsApp</a></li>
         <li><a href={site.instagramUrl} target="_blank" rel="noopener" class={linkCls} data-track="instagram_click" data-location="footer">Instagram</a></li>
-        <li><a href={`mailto:${site.email}`} class:list={[linkCls, 'break-all']}>{site.email}</a></li>
+        {site.email && <li><a href={`mailto:${site.email}`} class:list={[linkCls, 'break-all']}>{site.email}</a></li>}
       </ul>
     </div>
   </div>

@@ -12,7 +12,7 @@ export const site = {
   locale: 'en_IN',
   lang: 'en-IN',
 
-  email: content.email ?? 'TODO@example.com', // TODO(owner): set in the admin → Website → Site & SEO
+  email: content.email ?? null, // Hidden on the site until set (admin → Website → Site & SEO, or SITE_CONTENT_DEFAULTS)
   whatsappNumber: content.whatsappNumber, // international format, digits only
   instagramUrl: content.instagramUrl ?? undefined,
   instagramHandle: content.instagramHandle ?? undefined,

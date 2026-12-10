@@ -55,7 +55,9 @@ Useful commands:
 
 ## Deploying
 
-AWS Lightsail: one instance running the API and storefront under pm2, nginx in front, the admin as static files, and a managed Postgres database. Step-by-step: **[docs/DEPLOY.md](docs/DEPLOY.md)**. After the first setup, every deploy is `bash deploy/deploy.sh` on the server.
+**Right now (phase 1): storefront only.** `apps/web` is deployed as a fully static site on Vercel from `main` (settings in `apps/web/vercel.json`, root directory `apps/web`). The custom-made form opens WhatsApp with the customer's details, and payments are arranged on WhatsApp. The catalogue builds from the Markdown in `apps/web/src/content`. Every push to `main` redeploys.
+
+**Later (phase 2): admin + API.** AWS Lightsail: one instance running the API and storefront under pm2, nginx in front, the admin as static files, and a managed Postgres database. Step-by-step: **[docs/DEPLOY.md](docs/DEPLOY.md)**. After the first setup, every deploy is `bash deploy/deploy.sh` on the server.
 
 ## Security notes
 

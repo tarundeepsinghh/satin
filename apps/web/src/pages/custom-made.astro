@@ -38,7 +38,7 @@ const today = new Date().toISOString().slice(0, 10);
     </aside>
 
     <div>
-      <form id="enquiry" action="/api/custom-enquiries" method="post" novalidate class="flex flex-col gap-14">
+      <form id="enquiry" novalidate class="flex flex-col gap-14">
         <!-- A -->
         <fieldset class="flex flex-col gap-6">
           <legend class="mb-6 flex items-baseline gap-4"><span class="font-display text-3xl text-rose">A</span><span class="label text-ink">About you</span></legend>
@@ -107,7 +107,7 @@ const today = new Date().toISOString().slice(0, 10);
         <div class="flex flex-col gap-4 border-t border-line-strong pt-8">
           <p role="alert" class="text-sm text-rose empty:hidden" data-form-error></p>
           <button type="submit" class="btn btn-solid w-full disabled:cursor-wait disabled:opacity-70 md:w-auto md:self-start" data-submit>
-            <span data-submit-label>Submit Custom Design Enquiry</span>
+            <span data-submit-label>Send enquiry on WhatsApp</span>
           </button>
           <p class="text-xs text-ink/60">This doesn't place an order or commit us to a delivery date — it starts the conversation.</p>
         </div>
@@ -117,10 +117,10 @@ const today = new Date().toISOString().slice(0, 10);
       <div id="enquiry-success" hidden tabindex="-1" class="flex flex-col items-center gap-6 bg-pink px-6 py-14 text-center outline-none md:px-12">
         <Blossom size={56} veins class="text-ink" />
         <h2 class="text-3xl tracking-[0.05em] md:text-4xl">Thank you for sharing your vision.</h2>
-        <p class="max-w-md text-ink/80">Your enquiry has been received. We'll review your requirements and get in touch with you soon.</p>
+        <p class="max-w-md text-ink/80">WhatsApp has opened with your enquiry. Press send, and add any reference photos in the chat. We'll get back to you soon.</p>
         <p class="label">Enquiry reference · <span class="font-medium text-ink" data-reference></span></p>
         <a href={whatsappUrl('')} target="_blank" rel="noopener" class="btn btn-solid" data-whatsapp-followup data-track="whatsapp_click" data-location="enquiry_success">
-          <WhatsAppIcon /> Continue on WhatsApp
+          <WhatsAppIcon /> Open WhatsApp again
         </a>
         <p class="text-xs text-ink/60">Optional — send reference images or ask a question. Your enquiry is already complete.</p>
       </div>
@@ -129,13 +129,11 @@ const today = new Date().toISOString().slice(0, 10);
 </BaseLayout>
 
 <script>
-  import { followUpMessage, whatsappUrl } from '@/lib/whatsapp';
+  import { enquiryMessage, whatsappUrl } from '@/lib/whatsapp';
   import { track } from '@/scripts/analytics';
 
   const form = document.getElementById('enquiry') as HTMLFormElement;
   const success = document.getElementById('enquiry-success') as HTMLElement;
-  const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
-  const submitLabel = form.querySelector('[data-submit-label]')!;
   const formError = form.querySelector('[data-form-error]')!;
 
   // Prefill design reference from /custom-made?design=Name
@@ -180,37 +178,21 @@ const today = new Date().toISOString().slice(0, 10);
     if (el.getAttribute('aria-invalid') === 'true' && el.validity.valid) setError(el.name, '');
   });
 
-  form.addEventListener('submit', async (e) => {
+  form.addEventListener('submit', (e) => {
     e.preventDefault();
-    if (submit.disabled) return;
     formError.textContent = '';
     if (!clientValidate()) return;
 
-    submit.disabled = true;
-    submitLabel.textContent = 'Sending…';
-    try {
-      const res = await fetch(form.action, { method: 'POST', body: new FormData(form) });
-      const json = await res.json().catch(() => ({}));
-      if (res.ok && json.ok) {
-        track('enquiry_submitted', { location: 'custom_made' });
-        success.querySelector('[data-reference]')!.textContent = json.reference;
-        success.querySelector<HTMLAnchorElement>('[data-whatsapp-followup]')!.href = whatsappUrl(followUpMessage(json.reference));
-        form.hidden = true;
-        success.hidden = false;
-        success.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        success.focus({ preventScroll: true });
-        return;
-      }
-      if (json.fieldErrors) {
-        Object.entries(json.fieldErrors as Record<string, string>).forEach(([k, v]) => setError(k, v));
-        form.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus();
-      }
-      formError.textContent = json.error ?? 'Something went wrong. Please try again or contact us on WhatsApp.';
-    } catch {
-      formError.textContent = 'We could not reach the server. Please check your connection and try again.';
-    } finally {
-      submit.disabled = false;
-      submitLabel.textContent = 'Submit Custom Design Enquiry';
-    }
+    // No server for now: the enquiry goes to the atelier as a prefilled WhatsApp message.
+    const reference = `CM-${Date.now().toString(36).toUpperCase().slice(-6)}`;
+    const url = whatsappUrl(enquiryMessage(new FormData(form), reference));
+    window.open(url, '_blank', 'noopener');
+    track('enquiry_submitted', { location: 'custom_made', channel: 'whatsapp' });
+    success.querySelector('[data-reference]')!.textContent = reference;
+    success.querySelector<HTMLAnchorElement>('[data-whatsapp-followup]')!.href = url;
+    form.hidden = true;
+    success.hidden = false;
+    success.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    success.focus({ preventScroll: true });
   });
 </script>

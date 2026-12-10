@@ -1,0 +1,11 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "astro",
+  "installCommand": "cd ../.. && pnpm install --frozen-lockfile --filter @satin/web...",
+  "buildCommand": "cd ../.. && pnpm --filter @satin/shared build && pnpm --filter @satin/web build",
+  "outputDirectory": "dist",
+  "trailingSlash": false,
+  "headers": [
+    { "source": "/_astro/(.*)", "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }] }
+  ]
+}

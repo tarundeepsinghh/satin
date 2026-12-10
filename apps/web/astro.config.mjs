@@ -2,7 +2,6 @@
 import { defineConfig, envField, fontProviders } from 'astro/config';
 import shopifyRedirects from './src/data/shopify-redirects.json' with { type: 'json' };
 
-import node from '@astrojs/node';
 import { mergeSiteContent } from '@satin/shared';
 import { existsSync, readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
@@ -24,10 +23,10 @@ export default defineConfig({
   // Publishing builds into a fresh folder and swaps it in (deploy/publish-site.sh), so the live site never serves a half-built dist.
   outDir: ASTRO_OUT_DIR || './dist',
 
-  // Pages are static by default. Only routes that export `prerender = false`
-  // (e.g. /api/custom-enquiries) run on the Node server (dist/server/entry.mjs, behind nginx).
+  // Fully static for now (frontend-only deploy): enquiries go out as WhatsApp messages.
+  // When the backend goes live, add `adapter: node({ mode: 'standalone' })` (@astrojs/node) back and
+  // restore src/pages/_pay.astro, _measurements.astro and api/_custom-enquiries.ts (drop the underscores).
   output: 'static',
-  adapter: node({ mode: 'standalone' }),
 
   prefetch: { prefetchAll: false, defaultStrategy: 'hover' },
 
